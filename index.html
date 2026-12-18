@@ -377,7 +377,9 @@
 
 function orderWhatsapp(name, price) {
     const msg = encodeURIComponent(`مرحباً الرفاعي أونلاين، أرغب بطلب:\n- المنتج: ${name}\n- السعر: ${price}`);
-    window.open(`https://wa.me/{whatsappNumber}?text=$/{msg}`, '_blank');
+        window.open('https://wa.me' + whatsappNumber + '?text=' + msg, '_blank');
+
+
 }
     if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js');
