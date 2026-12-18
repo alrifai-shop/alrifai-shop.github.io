@@ -225,63 +225,22 @@ async function startStore() {
 async function loadCategories() {
   const bar = $('categoriesBar');
   const select = $('pCategory');
-
   bar.innerHTML = '';
   select.innerHTML = '';
 
-  let categories = [];
+  const option = document.createElement('option');
+  option.value = 'الرفاعي أونلاين';
+  option.textContent = 'الرفاعي أونلاين';
+  select.appendChild(option);
 
-  try {
-    const {data,error} = await db
-      .from('categories')
-      .select('*');
-
-    if (error) throw error;
-
-    categories = data || [];
-
-  } catch (error) {
-    console.error('Categories error:',error);
-  }
-
-  if (categories.length) {
-    categories.forEach(cat => {
-      const name = cat.name || cat.title;
-      if (name) {
-        categories.push;
-        const button = document.createElement('button');
-        button.className = 'cat-btn';
-        button.textContent = name;
-        button.onclick = () => filterProducts(name,button);
-        bar.appendChild(button);
-
-        const option = document.createElement('option');
-        option.value = name;
-        option.textContent = name;
-        select.appendChild(option);
-      }
-    });
-  } else {
-    ['عطورات','أواني منزلية','تحف وفازات'].forEach(name => {
-      const option = document.createElement('option');
-      option.value = name;
-      option.textContent = name;
-      select.appendChild(option);
-
-      const button = document.createElement('button');
-      button.className = 'cat-btn';
-      button.textContent = name;
-      button.onclick = () => filterProducts(name,button);
-      bar.appendChild(button);
-    });
-  }
-
-  const allButton = document.createElement('button');
-  allButton.className = 'cat-btn active';
-  allButton.textContent = 'الكل';
-  allButton.onclick = () => filterProducts('الكل',allButton);
-  bar.prepend(allButton);
+  const btn = document.createElement('button');
+  btn.className = 'cat-btn active';
+  btn.innerHTML = '✦ &nbsp; الرفاعي أونلاين &nbsp; ✦';
+  btn.style.cssText = 'font-size:16px; font-weight:bold; padding:10px 26px; border-radius:30px; border:1.5px solid #d4af37; background:linear-gradient(135deg, #1f1b10 0%, #121212 100%); color:#f5d77f; box-shadow:0 4px 15px rgba(212,175,55,0.25); letter-spacing:0.5px; margin:0 auto; display:inline-block;';
+  btn.onclick = () => renderProducts(allProducts);
+  bar.appendChild(btn);
 }
+
 
 async function loadProducts() {
   $('loader').style.display = 'block';
