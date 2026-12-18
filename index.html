@@ -150,7 +150,11 @@
     <div id="adminPanel" class="admin-panel">
       <h2 class="section-title">إدارة المنتجات (متصل بقاعدة البيانات مباشرة)</h2>
       <p class="section-sub">أي منتج تضيفه هنا سيُرفع فوراً إلى الإنترنت ويظهر لجميع الزبائن.</p>
-      
+      <div style="background: rgba(212,175,55,0.08); border: 1px solid #d4af37; border-radius: 12px; padding: 14px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between;">
+  <span style="color: #f0dfa8; font-size: 14px; font-weight: bold;">👁️ إجمالي زيارات المتجر:</span>
+  <span id="storeViewsCount" style="color: #d4af37; font-size: 20px; font-weight: bold;">...</span>
+</div>
+
       <form id="addProductForm" onsubmit="addProduct(event)">
         <div class="form-group">
           <label>اسم المنتج *</label>
@@ -499,6 +503,22 @@ async function installStoreApp() {
     }
   }
 }
+    async function updateAndLoadViews() {
+  try {
+    if (!sessionStorage.getItem('store_visited')) {
+      await supabase.rpc('increment_store_views');
+      sessionStorage.setItem('store_visited', 'true');
+    }
+    const { data } = await supabase.from('store_stats').select('views').eq('id', 1).single();
+    if (data && document.getElementById('storeViewsCount')) {
+      document.getElementById('storeViewsCount').innerText = Number(data.views).toLocaleString('en-US') + ' زيارة';
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+updateAndLoadViews();
+
 </script>
 </body>
 </html>
