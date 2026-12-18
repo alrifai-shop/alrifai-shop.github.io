@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الرفاعي أونلاين</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0e0c;
+      --card: #1a1815;
+      --gold: #e5b84b;
+      --gold-hover: #f3c85c;
+      --text: #f5f5f5;
+      --muted: #a39e93;
+      --border: #2e2a23;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 50px; }
+    
+    header {
+      text-align: center;
+      padding: 40px 20px 30px;
+      background: radial-gradient(circle at top, #262015 0%, var(--bg) 70%);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo-circle {
+      width: 75px; height: 75px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 15px;
+      font-size: 32px; font-weight: 800; color: var(--gold);
+      box-shadow: 0 0 20px rgba(229, 184, 75, 0.2);
+      cursor: pointer;
+      user-select: none;
+    }
+    header h1 { color: var(--gold); font-size: 28px; font-weight: 800; margin-bottom: 5px; }
+    header p { color: var(--muted); font-size: 15px; margin-bottom: 15px; }
+
+    .top-actions { display: none; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 15px; }
+    .top-actions.unlocked { display: flex; }
+    .btn {
+      padding: 10px 20px; border-radius: 10px; border: 1px solid var(--gold);
+      font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .btn-gold { background: var(--gold); color: #111; }
+    .btn-gold:hover { background: var(--gold-hover); }
+    .btn-outline { background: transparent; color: var(--gold); }
+    .btn-outline:hover { background: rgba(229, 184, 75, 0.1); }
+    .btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; padding: 6px 12px; font-size: 13px; }
+    .btn-whatsapp { background: #25D366; color: #fff; border: none; padding: 8px 14px; font-size: 13px; border-radius: 8px; }
+    .btn-whatsapp:hover { background: #1ebe5d; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 25px 16px; }
+
+    .section-title { font-size: 20px; font-weight: 700; color: var(--gold); margin-bottom: 5px; }
+    .section-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .categories { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 25px; }
+    .cat-btn {
+      padding: 8px 18px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .cat-btn.active { background: var(--gold); color: #111; border-color: var(--gold); }
+
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+    .product-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column; transition: 0.2s;
+    }
+    .product-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+    .product-img { width: 100%; height: 240px; object-fit: cover; background: #25221d; }
+    .product-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+    .product-cat { font-size: 12px; color: var(--gold); margin-bottom: 4px; font-weight: 600; }
+    .product-name { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .product-desc { font-size: 13px; color: var(--muted); margin-bottom: 15px; flex: 1; }
+    .product-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 12px; }
+    .product-price { font-size: 18px; font-weight: 800; color: var(--gold); }
+
+    .admin-panel {
+      display: none; background: var(--card); border: 1px solid var(--gold);
+      border-radius: 16px; padding: 20px; margin-bottom: 30px;
+    }
+    .admin-panel.open { display: block; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    .form-control {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px;
+    }
+    .admin-list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px; border-bottom: 1px solid var(--border);
+    }
+
+    footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 20px; }
+    .admin-lock-link { display: inline-block; margin-top: 8px; color: #4a453c; font-size: 12px; cursor: pointer; text-decoration: none; }
+    .loader { text-align: center; color: var(--gold); padding: 30px; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-circle" onclick="handleLogoTap()">ر</div>
+    <h1>الرفاعي أونلاين</h1>
+    <p>تسوّقوا أجمل المنتجات بكل سهولة</p>
+    <div id="topActions" class="top-actions">
+      <button class="btn btn-gold" onclick="toggleAdmin()">لوحة إدارة المتجر</button>
+      <button class="btn btn-outline" onclick="setWhatsapp()">تغيير رقم واتساب</button>
+      <button class="btn btn-outline" onclick="changeAdminPin()">تغيير الرمز السري</button>
+      <button class="btn btn-danger" onclick="lockAdmin()">قفل الإدارة</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="adminPanel" class="admin-panel">
+      <h2 class="section-title">إدارة المنتجات (متصل بقاعدة البيانات مباشرة)</h2>
+      <p class="section-sub">أي منتج تضيفه هنا سيُرفع فوراً إلى الإنترنت ويظهر لجميع الزبائن.</p>
+      
+      <form id="addProductForm" onsubmit="addProduct(event)">
+        <div class="form-group">
+          <label>اسم المنتج *</label>
+          <input type="text" id="pName" class="form-control" required placeholder="مثال: عطر خمرة السعودي الأصلي">
+        </div>
+        <div class="form-group">
+          <label>السعر *</label>
+          <input type="number" step="any" id="pPrice" class="form-control" required placeholder="مثال: 25">
+        </div>
+        <div class="form-group">
+          <label>القسم *</label>
+          <select id="pCategory" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label>صورة المنتج (من جهازك)</label>
+          <input type="file" id="pImage" class="form-control" accept="image/*">
+        </div>
+        <div class="form-group">
+          <label>وصف المنتج (اختياري)</label>
+          <textarea id="pDesc" class="form-control" rows="2" placeholder="فخامة العطر السعودي الأصلي؛ مزيج دافئ من الفانيليا والتوابل..."></textarea>
+        </div>
+        <button type="submit" id="submitBtn" class="btn btn-gold" style="width: 100%;">إضافة المنتج ونشره</button>
+      </form>
+
+      <h3 class="section-title" style="margin-top: 25px; font-size: 16px;">المنتجات الموجودة حالياً:</h3>
+      <div id="adminProductsList"></div>
+    </div>
+
+    <h2 class="section-title">تصفّح منتجاتنا</h2>
+    <p class="section-sub">اختر القسم لمشاهدة المنتجات المتوفرة</p>
+    
+    <div id="categoriesBar" class="categories">
+      <button class="cat-btn active" onclick="filterProducts('الكل', this)">الكل</button>
+    </div>
+
+    <div id="loader" class="loader">جاري تحميل المنتجات من المتجر...</div>
+    <div id="productsGrid" class="products-grid"></div>
+  </div>
+
+  <footer>
+    <div>الرفاعي أونلاين — درعا</div>
+    <span class="admin-lock-link" onclick="unlockAdmin()">دخول الإدارة</span>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://wedaxsdzbknwkobneyot.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const DEFAULT_WHATSAPP = '963941484132';
+    const DEFAULT_PIN = '2026';
+
+    let allProducts = [];
+    let whatsappNumber = localStorage.getItem('alrifai_whatsapp') || DEFAULT_WHATSAPP;
+    let adminPin = localStorage.getItem('alrifai_pin') || DEFAULT_PIN;
+    let logoTaps = 0;
+
+    window.onload = async () => {
+      if (localStorage.getItem('alrifai_unlocked') === 'true') {
+        document.getElementById('topActions').classList.add('unlocked');
+      }
+      await loadCategories();
+      await loadProducts();
+    };
+
+    function handleLogoTap() {
+      logoTaps++;
+      if (logoTaps >= 5) {
+        logoTaps = 0;
+        unlockAdmin();
+      }
+      setTimeout(() => { logoTaps = 0; }, 3000);
+    }
+
+    function unlockAdmin() {
+      const entered = prompt('أدخل الرمز السري للإدارة:');
+      if (entered === adminPin) {
+        localStorage.setItem('alrifai_unlocked', 'true');
+        document.getElementById('topActions').classList.add('unlocked');
+        document.getElementById('adminPanel').classList.add('open');
+        alert('تم فتح لوحة الإدارة بنجاح.');
+      } else if (entered !== null) {
+        alert('الرمز السري غير صحيح.');
+      }
+    }
+
+    function lockAdmin() {
+      localStorage.removeItem('alrifai_unlocked');
+      document.getElementById('topActions').classList.remove('unlocked');
+      document.getElementById('adminPanel').classList.remove('open');
+      alert('تم قفل لوحة الإدارة وإخفاء الأزرار.');
+    }
+
+    function changeAdminPin() {
+      const newPin = prompt('أدخل الرمز السري الجديد للإدارة:', adminPin);
+      if (newPin && newPin.trim().length >= 4) {
+        adminPin = newPin.trim();
+        localStorage.setItem('alrifai_pin', adminPin);
+        alert('تم تغيير الرمز السري بنجاح! احفظه جيداً.');
+      } else if (newPin !== null) {
+        alert('يجب أن يكون الرمز 4 أرقام أو أحرف على الأقل.');
+      }
+    }
+
+    async function loadCategories() {
+      const { data, error } = await db.from('categories').select('*');
+      const bar = document.getElementById('categoriesBar');
+      const select = document.getElementById('pCategory');
+      
+      if (data && data.length > 0) {
+        data.forEach(cat => {
+          const catName = cat.name || cat.title;
+          bar.innerHTML += `<button class="cat-btn" onclick="filterProducts('${catName}', this)">${catName}</button>`;
+          select.innerHTML += `<option value="${catName}">${catName}</option>`;
+        });
+      } else {
+        ['عطورات', 'أواني منزلية', 'تحف وفازات'].forEach(catName => {
+          bar.innerHTML += `<button class="cat-btn" onclick="filterProducts('${catName}', this)">${catName}</button>`;
+          select.innerHTML += `<option value="${catName}">${catName}</option>`;
+        });
+      }
+    }
+
+    async function loadProducts() {
+      document.getElementById('loader').style.display = 'block';
+      const { data, error } = await db.from('products').select('*').order('created_at', { ascending: false });
+      document.getElementById('loader').style.display = 'none';
+      
+      if (error) {
+        alert('حدث خطأ في جلب المنتجات: ' + error.message);
+        return;
+      }
+      allProducts = data || [];
+      renderProducts(allProducts);
+      renderAdminList(allProducts);
+    }
+
+    function renderProducts(products) {
+      const grid = document.getElementById('productsGrid');
+      if (products.length === 0) {
+        grid.innerHTML = '<p style="color:#a39e93;">لا توجد منتجات في هذا القسم حالياً.</p>';
+        return;
+      }
+      grid.innerHTML = products.map(p => {
+        const imgSrc = p.photo || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="%2325221d"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%23a39e93" font-family="sans-serif" font-size="18">لا توجد صورة</text></svg>';
+        const safeName = (p.name || '').replace(/'/g, "\'");
+        return `
+          <div class="product-card">
+            <img src="${imgSrc}" class="product-img" alt="${p.name}">
+            <div class="product-body">
+              <div class="product-cat">${p.category || ''}</div>
+              <div class="product-name">${p.name}</div>
+              <div class="product-desc">${p.description || ''}</div>
+              <div class="product-footer">
+                <div class="product-price">${p.price}</div>
+                <button class="btn btn-whatsapp" onclick="orderWhatsapp('${safeName}', '${p.price}')">اطلب عبر واتساب</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterProducts(category, btn) {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (category === 'الكل') {
+        renderProducts(allProducts);
+      } else {
+        renderProducts(allProducts.filter(p => p.category === category));
+      }
+    }
+
+    async function addProduct(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerText = 'جاري رفع الصورة وحفظ المنتج...';
+
+      const name = document.getElementById('pName').value;
+      const price = parseFloat(document.getElementById('pPrice').value);
+      const category = document.getElementById('pCategory').value;
+      const description = document.getElementById('pDesc').value;
+      const fileInput = document.getElementById('pImage');
+      let photoUrl = '';
+
+      try {
+        if (fileInput.files.length > 0) {
+          const file = fileInput.files[0];
+          const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '')}`;
+
+          const { data: uploadData, error: uploadError } = await db.storage
+            .from('products')
+            .upload(fileName, file);
+
+          if (uploadError) throw uploadError;
+
+          const { data: urlData } = db.storage.from('products').getPublicUrl(fileName);
+          photoUrl = urlData.publicUrl;
+        }
+
+        const { error: insertError } = await db.from('products').insert([
+          { name, price, category, description, photo: photoUrl }
+        ]);
+
+        if (insertError) throw insertError;
+
+        alert('تم إضافة المنتج بنجاح!');
+        document.getElementById('addProductForm').reset();
+        await loadProducts();
+      } catch (err) {
+        alert('خطأ: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'إضافة المنتج ونشره';
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
+      const { error } = await db.from('products').delete().eq('id', id);
+      if (error) {
+        alert('فشل الحذف: ' + error.message);
+      } else {
+        await loadProducts();
+      }
+    }
+
+    function renderAdminList(products) {
+      const list = document.getElementById('adminProductsList');
+      list.innerHTML = products.map(p => `
+        <div class="admin-list-item">
+          <span>${p.name} (${p.price})</span>
+          <button class="btn btn-danger" onclick="deleteProduct(${p.id})">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleAdmin() {
+      document.getElementById('adminPanel').classList.toggle('open');
+    }
+
+    function setWhatsapp() {
+      const num = prompt('أدخل رقم الواتساب مع رمز الدولة (مثال: 9639xxxxxxxx):', whatsappNumber);
+      if (num !== null) {
+        whatsappNumber = num.trim();
+        localStorage.setItem('alrifai_whatsapp', whatsappNumber);
+        alert('تم حفظ رقم الواتساب بنجاح!');
+      }
+    }
+
+    function orderWhatsapp(name, price) {
+      const msg = encodeURIComponent(`مرحباً الرفاعي أونلاين، أرغب بطلب:\n- المنتج: ${name}\n- السعر: ${price}`);
+      window.open(`https://wa.me/${whatsappNumber}?text=${msg}`, '_blank');
+    }
+  </script>
+</body>
+</html>
