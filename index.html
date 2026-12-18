@@ -399,7 +399,9 @@ function filterProducts(category,button) {
   } else {
     renderProducts(
       allProducts.filter(p => p.category === category)
-    );
+    );  
+  }
+}
   function openLoginModal() {
   $('adminLoginModal').style.display = 'flex';
 }
