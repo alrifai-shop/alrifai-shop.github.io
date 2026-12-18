@@ -426,6 +426,8 @@ function orderWhatsapp(name, price) {
     
  
 
+
+
 let deferredPrompt;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -441,7 +443,18 @@ async function installStoreApp() {
     }
     deferredPrompt = null;
   } else {
-    alert('لتثبيت المتجر كتطبيق:\n1. إذا فتحت الرابط من فيسبوك، اضغط على النقاط الثلاث (⋮) في الأعلى واختر "الفتح في متصفح Chrome".\n2. من متصفح Chrome اضغط على النقاط الثلاث (⋮) واختر "تثبيت التطبيق" أو "الإضافة إلى الشاشة الرئيسية".');
+    const isAndroid = /android/i.test(navigator.userAgent);
+    if (isAndroid) {
+      window.location.href = 'intent://abodmohamdalrfae57-byte.github.io/alrifai-store-/#Intent;scheme=https;package=com.android.chrome;end';
+    } else {
+      alert('اضغط على زر المشاركة في الأسفل ثم اختر "إضافة إلى الصفحة الرئيسية"');
+    }
+  }
+}
+</script>
+</body>
+</html>
+
   }
 }
 
