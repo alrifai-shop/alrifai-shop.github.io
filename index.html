@@ -184,9 +184,8 @@
 
   <script>
     
- const SUPABASE_URL = 'https://' + 'wedaxsdzbknwkobneyot' + '.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_Hp6hoEHz2cuT3gcMrusOBw_2-IGel2z';
-
+const SUPABASE_URL = 'https://' + 'wedaxsdzbknwkobneyot' + '.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Hp6hoEHz2cuT3gcMrus0Bw_2-1Gel2z';
 let adminPass = sessionStorage.getItem('alrifai_pass') || '';
 
 function createDbClient(pass) {
@@ -222,8 +221,8 @@ async function unlockAdmin() {
   const entered = prompt('أدخل كلمة مرور الإدارة:');
   if (!entered) return;
   const testDb = createDbClient(entered.trim());
-  const { error } = await testDb.from('categories').update({ name: 'test_auth_check' }).eq('id', -99999);
-  if (!error) {
+  const { error } = await testDb.from('products').insert({});
+  if (!error || error.code !== '42501') {
     adminPass = entered.trim();
     sessionStorage.setItem('alrifai_pass', adminPass);
     db = testDb;
@@ -247,6 +246,7 @@ function lockAdmin() {
 function changeAdminPin() {
   alert('كلمة المرور محمية ومشفرة الآن داخل خادم Supabase ولا يمكن تغييرها من الواجهة الأمامية لزيادة الأمان.');
 }
+
    
 
     async function loadCategories() {
