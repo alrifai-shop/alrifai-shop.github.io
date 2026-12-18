@@ -565,9 +565,6 @@ startStore();
 <style>
   #alrifai-search-wrap { max-width: 600px; margin: 15px auto 25px; padding: 0 15px; }
   #alrifai-search { width: 100%; padding: 12px 20px; border-radius: 30px; border: 1.5px solid #d4af37; background: #141414; color: #fff; font-size: 15px; outline: none; box-shadow: 0 4px 12px rgba(212,175,55,0.15); box-sizing: border-box; text-align: right; }
-  .alrifai-card-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: center; }
-  .btn-add-cart { flex: 1; background: linear-gradient(135deg, #d4af37, #b5891c); color: #000; border: none; padding: 9px 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
-  .btn-share-prod { background: #222; color: #d4af37; border: 1px solid #d4af37; padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
   #alrifai-cart-btn { position: fixed; bottom: 22px; left: 22px; background: linear-gradient(135deg, #d4af37, #aa7c11); color: #000; padding: 14px 20px; border-radius: 50px; font-weight: bold; font-size: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.6); cursor: pointer; z-index: 9998; display: flex; align-items: center; gap: 8px; border: 2px solid #fff; }
   #alrifai-cart-count { background: #000; color: #d4af37; padding: 2px 8px; border-radius: 50%; font-size: 14px; }
   #alrifai-cart-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; padding: 15px; }
@@ -594,14 +591,13 @@ startStore();
     <input type="text" id="cust-name" class="cart-input" placeholder="الاسم الكامل *">
     <input type="text" id="cust-address" class="cart-input" placeholder="العنوان بالتفصيل *">
     <input type="text" id="cust-notes" class="cart-input" placeholder="ملاحظات إضافية (اختياري)">
-    <button class="btn-whatsapp-order" onclick="sendAlrifaiWhatsApp()">📲 إرسال الطلب عبر واتساب</button>
+    <button class="btn-whatsapp-order" onclick="sendAlrifaiWhatsApp()">📲 إرسال الطلب كاملاً عبر واتساب</button>
   </div>
 </div>
 
 <script>
 (function() {
   let alrifaiCart = JSON.parse(localStorage.getItem('alrifai_cart') || '[]');
-  const ADMIN_PHONE = '963981701038';
 
   const catBar = document.getElementById('categoriesBar');
   if (catBar && !document.getElementById('alrifai-search-wrap')) {
@@ -622,62 +618,55 @@ startStore();
     });
   }
 
-  const observer = new MutationObserver(() => {
-    document.querySelectorAll('.product-card, .card, [class*="product"]').forEach(card => {
-      if (card.querySelector('.alrifai-card-actions') || !card.querySelector('img')) return;
-      const titleEl = card.querySelector('h3, h4, .product-title, .title');
-      const priceEl = card.querySelector('.price, [class*="price"]');
-      if (!titleEl) return;
-
-      const name = titleEl.textContent.trim();
-      const priceText = priceEl ? priceEl.textContent.replace(/[^\d.]/g, '') : '0';
-      const price = parseFloat(priceText) || 0;
-
-      const actions = document.createElement('div');
-      actions.className = 'alrifai-card-actions';
-      actions.innerHTML = `<button class="btn-add-cart" onclick="addToAlrifaiCart('${name.replace(/'/g, "\\'")}', ${price})">🛒 أضف للسلة</button><button class="btn-share-prod" onclick="shareAlrifaiProduct('${name.replace(/'/g, "\\'")}')">🔗</button>`;
-      card.appendChild(actions);
-    });
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
-
-  window.addToAlrifaiCart = function(name, price) {
-    const existing = alrifaiCart.find(item => item.name === name);
-    if (existing) existing.qty += 1;
-    else alrifaiCart.push({ name, price, qty: 1 });
-    saveCart();
-    alert('✅ تم إضافة "' + name + '" إلى السلة');
+  const originalOrderProduct = window.orderProduct;
+  window.orderProduct = function(id) {
+    if (typeof allProducts !== 'undefined') {
+      const p = allProducts.find(x => String(x.id) === String(id));
+      if (p) {
+        const qty = (typeof quantities !== 'undefined' && quantities[id]) ? quantities[id] : 1;
+        const price = Number(String(p.price ?? 0).replace(/[^0-9.]/g, '')) || 0;
+        
+        const existing = alrifaiCart.find(item => String(item.id) === String(id));
+        if (existing) existing.qty += qty;
+        else alrifaiCart.push({ id: p.id, name: p.name, price: price, qty: qty });
+        
+        saveAlrifaiCart();
+        alert('✅ تم إضافة "' + p.name + '" (العدد: ' + qty + ') إلى السلة!');
+        return;
+      }
+    }
+    if (originalOrderProduct) originalOrderProduct(id);
   };
 
-  window.changeQty = function(index, delta) {
+  window.changeAlrifaiCartQty = function(index, delta) {
     alrifaiCart[index].qty += delta;
     if (alrifaiCart[index].qty <= 0) alrifaiCart.splice(index, 1);
-    saveCart();
+    saveAlrifaiCart();
   };
 
-  function saveCart() {
+  function saveAlrifaiCart() {
     localStorage.setItem('alrifai_cart', JSON.stringify(alrifaiCart));
-    updateCartUI();
+    updateAlrifaiCartUI();
   }
 
-  function updateCartUI() {
+  function updateAlrifaiCartUI() {
     const count = alrifaiCart.reduce((sum, item) => sum + item.qty, 0);
     document.getElementById('alrifai-cart-count').textContent = count;
     const list = document.getElementById('alrifai-cart-items');
     let total = 0;
 
     if (alrifaiCart.length === 0) {
-      list.innerHTML = '<p style="text-align:center; color:#888;">السلة فارغة حالياً</p>';
+      list.innerHTML = '<p style="text-align:center; color:#888;">السلة فارغة حالياً.. اختر الكمية واضغط زر الطلب تحت أي منتج لإضافته هنا</p>';
       document.getElementById('alrifai-cart-total').textContent = '';
       return;
     }
 
     list.innerHTML = alrifaiCart.map((item, i) => {
       total += item.price * item.qty;
-      return `<div class="cart-item"><div><div style="font-weight:bold;">${item.name}</div><div style="font-size:13px; color:#d4af37;">${item.price} × ${item.qty}</div></div><div class="cart-qty"><button onclick="changeQty(${i}, 1)">+</button><span style="margin:0 8px;">${item.qty}</span><button onclick="changeQty(${i}, -1)">-</button></div></div>`;
+      return `<div class="cart-item"><div><div style="font-weight:bold;">${item.name}</div><div style="font-size:13px; color:#d4af37;">${item.price.toLocaleString('en-US')} ل.س × ${item.qty}</div></div><div class="cart-qty"><button onclick="changeAlrifaiCartQty(${i}, 1)">+</button><span style="margin:0 8px;">${item.qty}</span><button onclick="changeAlrifaiCartQty(${i}, -1)">-</button></div></div>`;
     }).join('');
 
-    document.getElementById('alrifai-cart-total').textContent = total > 0 ? 'المجموع التقديري: ' + total : '';
+    document.getElementById('alrifai-cart-total').textContent = total > 0 ? 'المجموع النهائي: ' + total.toLocaleString('en-US') + ' ل.س' : '';
   }
 
   window.toggleAlrifaiCart = function() {
@@ -692,26 +681,28 @@ startStore();
     const notes = document.getElementById('cust-notes').value.trim();
     if (!name || !address) return alert('يرجى كتابة الاسم والعنوان لإتمام الطلب');
 
-    let msg = '*طلب جديد من متجر الرفاعي أونلاين* 🛍️\n\n*الاسم:* ' + name + '\n*العنوان:* ' + address + '\n';
+    let total = 0;
+    let msg = 'مرحباً الرفاعي أونلاين، أرغب بطلب السلة التالية 🛍️:\n\n*الاسم:* ' + name + '\n*العنوان:* ' + address + '\n';
     if (notes) msg += '*ملاحظات:* ' + notes + '\n';
-    msg += '\n*المنتجات المطلوبة:*\n';
+    msg += '\n*المنتجات:*\n';
     alrifaiCart.forEach((item, idx) => {
-      msg += (idx + 1) + '. ' + item.name + ' (العدد: ' + item.qty + ')\n';
+      const sub = item.price * item.qty;
+      total += sub;
+      msg += (idx + 1) + '. ' + item.name + ' | العدد: ' + item.qty + ' | السعر: ' + sub.toLocaleString('en-US') + ' ل.س\n';
     });
+    if (total > 0) msg += '\n*المجموع النهائي:* ' + total.toLocaleString('en-US') + ' ل.س';
 
-    window.open('https://wa.me/' + ADMIN_PHONE + '?text=' + encodeURIComponent(msg), '_blank');
+    const phone = (typeof whatsappNumber !== 'undefined') ? whatsappNumber : '963981701038';
+    const waBase = ['https:/', 'wa.me', ''].join('/');
+    window.open(waBase + phone + '?text=' + encodeURIComponent(msg), '_blank');
   };
 
-  window.shareAlrifaiProduct = function(name) {
-    const text = 'شاهد هذا المنتج في متجر الرفاعي أونلاين: ' + name + '\n' + window.location.href;
-    if (navigator.share) navigator.share({ title: name, text: text, url: window.location.href });
-    else { navigator.clipboard.writeText(text); alert('📋 تم نسخ رابط المنتج لمشاركته!'); }
-  };
-
-  updateCartUI();
+  updateAlrifaiCartUI();
 })();
 </script>
 
+
+    
 </body>
 </html>
 
