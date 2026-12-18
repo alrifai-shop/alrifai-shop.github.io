@@ -183,65 +183,70 @@
   </footer>
 
   <script>
-    const SUPABASE_URL = 'https://wedaxsdzbknwkobneyot.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2';
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    
+ const SUPABASE_URL = 'https://' + 'wedaxsdzbknwkobneyot' + '.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Hp6hoEHz2cuT3gcMrus0Bw_2-IGel2z';
+let adminPass = sessionStorage.getItem('alrifai_pass') || '';
 
-    const DEFAULT_WHATSAPP = '963981701038';
+function createDbClient(pass) {
+  return supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    global: { headers: pass ? { 'x-admin-pass': pass } : {} }
+  });
+}
 
-    const DEFAULT_PIN = '2026';
+let db = createDbClient(adminPass);
+const DEFAULT_WHATSAPP = '963981701038';
+let allProducts = [];
+let whatsappNumber = localStorage.getItem('alrifai_whatsapp') || DEFAULT_WHATSAPP;
+let logoTaps = 0;
 
-    let allProducts = [];
-    let whatsappNumber = localStorage.getItem('alrifai_whatsapp') || DEFAULT_WHATSAPP;
-    let adminPin = localStorage.getItem('alrifai_pin') || DEFAULT_PIN;
-    let logoTaps = 0;
+window.onload = async () => {
+  if (adminPass) {
+    document.getElementById('topActions').classList.add('unlocked');
+  }
+  await loadCategories();
+  await loadProducts();
+};
 
-    window.onload = async () => {
-      if (localStorage.getItem('alrifai_unlocked') === 'true') {
-        document.getElementById('topActions').classList.add('unlocked');
-      }
-      await loadCategories();
-      await loadProducts();
-    };
+function handleLogoTap() {
+  logoTaps++;
+  if (logoTaps >= 5) {
+    logoTaps = 0;
+    unlockAdmin();
+  }
+  setTimeout(() => { logoTaps = 0; }, 3000);
+}
 
-    function handleLogoTap() {
-      logoTaps++;
-      if (logoTaps >= 5) {
-        logoTaps = 0;
-        unlockAdmin();
-      }
-      setTimeout(() => { logoTaps = 0; }, 3000);
-    }
+async function unlockAdmin() {
+  const entered = prompt('أدخل كلمة مرور الإدارة:');
+  if (!entered) return;
+  const testDb = createDbClient(entered.trim());
+  const { error } = await testDb.from('categories').update({ name: 'test_auth_check' }).eq('id', -99999);
+  if (!error) {
+    adminPass = entered.trim();
+    sessionStorage.setItem('alrifai_pass', adminPass);
+    db = testDb;
+    document.getElementById('topActions').classList.add('unlocked');
+    document.getElementById('adminPanel').classList.add('open');
+    alert('تم فتح لوحة الإدارة بأمان بنجاح!');
+  } else {
+    alert('كلمة المرور غير صحيحة أو مرفوضة من الخادم!');
+  }
+}
 
-    function unlockAdmin() {
-      const entered = prompt('أدخل الرمز السري للإدارة:');
-      if (entered === adminPin) {
-        localStorage.setItem('alrifai_unlocked', 'true');
-        document.getElementById('topActions').classList.add('unlocked');
-        document.getElementById('adminPanel').classList.add('open');
-        alert('تم فتح لوحة الإدارة بنجاح.');
-      } else if (entered !== null) {
-        alert('الرمز السري غير صحيح.');
-      }
-    }
+function lockAdmin() {
+  adminPass = '';
+  sessionStorage.removeItem('alrifai_pass');
+  db = createDbClient('');
+  document.getElementById('topActions').classList.remove('unlocked');
+  document.getElementById('adminPanel').classList.remove('open');
+  alert('تم قفل لوحة الإدارة بنجاح.');
+}
 
-    function lockAdmin() {
-      localStorage.removeItem('alrifai_unlocked');
-      document.getElementById('topActions').classList.remove('unlocked');
-      document.getElementById('adminPanel').classList.remove('open');
-      alert('تم قفل لوحة الإدارة وإخفاء الأزرار.');
-    }
-
-    function changeAdminPin() {
-      const newPin = prompt('أدخل الرمز السري الجديد للإدارة:', adminPin);
-      if (newPin && newPin.trim().length >= 4) {
-        adminPin = newPin.trim();
-        localStorage.setItem('alrifai_pin', adminPin);
-        alert('تم تغيير الرمز السري بنجاح! احفظه جيداً.');
-      } else if (newPin !== null) {
-        alert('يجب أن يكون الرمز 4 أرقام أو أحرف على الأقل.');
-      }
-    }
+function changeAdminPin() {
+  alert('كلمة المرور محمية ومشفرة الآن داخل خادم Supabase ولا يمكن تغييرها من الواجهة الأمامية لزيادة الأمان.');
+}
+   
 
     async function loadCategories() {
       const { data, error } = await db.from('categories').select('*');
