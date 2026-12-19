@@ -3989,6 +3989,31 @@ window.fastToggleStock = async function(id, status) {
   }, 400);
 })();
 </script>
+<style>
+  /* جعل أيقونة القلب مطابقة تماماً لأيقونة واتساب بدون أي خلفية أو إطار */
+  #productsGrid > div button.alrifai-pure-heart {
+    position: absolute !important;
+    top: 10px !important;
+    left: 10px !important;
+    right: auto !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 2px !important;
+    margin: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 60 !important;
+  }
+</style>
 
 </body>
 </html>
