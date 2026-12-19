@@ -2605,6 +2605,17 @@ setInterval(function() {
     pointer-events: none !important;
   }
 </style>
+<script>
+window.addEventListener('load', function() {
+  setInterval(function() {
+    var btn = document.getElementById('doLoginBtn');
+    if (btn && btn.getAttribute('onclick') !== 'submitAdminLogin()') {
+      btn.onclick = null;
+      btn.setAttribute('onclick', 'submitAdminLogin()');
+    }
+  }, 300);
+});
+</script>
 
 </body>
 </html>
