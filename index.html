@@ -1728,6 +1728,55 @@ window.addEventListener('load', function() {
   }
 });
 </script>
+<script>
+// 1. تثبيت زر القفل 🔒 في أعلى اليسار حتى لا يغطيه زر السلة أو يختفي
+setInterval(function() {
+  const lockBtn = document.querySelector('button[onclick="openLoginModal()"]');
+  if (lockBtn) {
+    lockBtn.style.setProperty('display', 'flex', 'important');
+    lockBtn.style.setProperty('visibility', 'visible', 'important');
+    lockBtn.style.setProperty('opacity', '1', 'important');
+    lockBtn.style.setProperty('z-index', '2147483647', 'important');
+    lockBtn.style.setProperty('top', '18px', 'important');
+    lockBtn.style.setProperty('bottom', 'auto', 'important');
+    lockBtn.style.setProperty('left', '18px', 'important');
+  }
+}, 500);
+
+// 2. تفعيل زر "دخول" بشكل مباشر مع Supabase
+document.addEventListener('DOMContentLoaded', function() {
+  const loginBtn = document.getElementById('doLoginBtn');
+  if (loginBtn) {
+    loginBtn.onclick = async function() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) { alert('يرجى إدخال الإيميل وكلمة السر'); return; }
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'جاري الدخول...';
+      try {
+        const client = window.supabase.createClient('https://supabase.co', 'sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2');
+        const { data, error } = await client.auth.signInWithPassword({ email: email, password: password });
+        if (error) {
+          alert('خطأ في الدخول: ' + error.message);
+        } else {
+          document.getElementById('adminLoginModal').style.display = 'none';
+          const panel = document.getElementById('adminPanel');
+          if (panel) {
+            panel.style.display = 'block';
+            panel.classList.add('open');
+          }
+          alert('✅ تم تسجيل الدخول بنجاح!');
+        }
+      } catch (e) {
+        alert('حدث خطأ: ' + e.message);
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'دخول';
+      }
+    };
+  }
+});
+</script>
 
 </body>
 </html>
