@@ -1719,6 +1719,15 @@ startStore();
 })();
 </script>
 <!-- نهاية كود تطوير لوحة الإدارة -->
+<script>
+window.addEventListener('load', function() {
+  const lockBtn = document.querySelector('button[onclick="openLoginModal()"]');
+  if (lockBtn) {
+    lockBtn.style.display = 'flex';
+    lockBtn.style.zIndex = '99999';
+  }
+});
+</script>
 
 </body>
 </html>
