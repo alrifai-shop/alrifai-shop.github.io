@@ -986,6 +986,259 @@ startStore();
 })();
 </script>
 
+<style>
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden !important;
+  }
+
+  /* بطاقة الختام الملكية للمتجر */
+  #alrifai-pro-footer {
+    width: calc(100% - 24px) !important;
+    max-width: 580px !important;
+    margin: 40px auto 105px !important;
+    padding: 28px 18px !important;
+    background: radial-gradient(circle at top, #211b0d 0%, #090909 100%) !important;
+    border: 2px solid #d4af37 !important;
+    border-radius: 24px !important;
+    text-align: center !important;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.9), 0 0 22px rgba(212, 175, 55, 0.25) !important;
+    box-sizing: border-box !important;
+    direction: rtl !important;
+  }
+  .footer-crown { font-size: 26px; margin-bottom: 6px; display: block; }
+  .footer-brand { color: #f5d77f !important; font-size: 19px !important; font-weight: 900 !important; margin-bottom: 4px !important; }
+  .footer-loc { color: #aaa; font-size: 13px; margin-bottom: 14px; }
+  .footer-divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(212,175,55,0.5), transparent); margin: 14px auto; width: 80%; }
+  .footer-policy { font-size: 13px !important; color: #e0e0e0 !important; line-height: 1.8 !important; margin-bottom: 18px !important; }
+  .footer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .footer-btn-wa {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: linear-gradient(135deg, #d4af37, #b5891c);
+    color: #000 !important; font-weight: 800; font-size: 13.5px;
+    padding: 10px 20px; border-radius: 50px; text-decoration: none;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.35);
+  }
+  .footer-btn-call {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #16140c; color: #f5d77f !important;
+    border: 1.5px solid #d4af37; font-weight: 700; font-size: 13.5px;
+    padding: 10px 18px; border-radius: 50px; text-decoration: none;
+  }
+  .footer-copy { margin-top: 18px; font-size: 11.5px; color: #777; }
+</style>
+
+<script>
+(function(){
+  // 1. إخفاء التذييل الأصلي البسيط المكرر
+  document.querySelectorAll('footer, div').forEach(el => {
+    if (el.id === 'alrifai-pro-footer' || el.closest('#alrifai-pro-footer')) return;
+    const txt = (el.textContent || '').trim();
+    if (txt.includes('الرفاعي أونلاين — درعا') && txt.includes('للتواصل مع إدارة الموقع') && el.innerHTML.length < 600) {
+      el.style.display = 'none';
+    }
+  });
+
+  // 2. تحديث البطاقة الختامية لتكون بتصميم متناسق ونهائي
+  const footer = document.getElementById('alrifai-pro-footer');
+  if (footer) {
+    const waLink = ['https:/', 'wa.me', '963981701038'].join('/');
+    footer.innerHTML =
+      '<span class="footer-crown">👑</span>' +
+      '<div class="footer-brand">✦ الرفاعي أونلاين للتجارة والتسوق ✦</div>' +
+      '<div class="footer-loc">📍 سوريا — درعا</div>' +
+      '<div class="footer-divider"></div>' +
+      '<div class="footer-policy">' +
+        '✔️ منتجات مختارة بعناية وبأفضل الأسعار المنافسة<br>' +
+        '✔️ تفاصيل أكثر واستفسارات فورية مباشرة مع الإدارة<br>' +
+        'إشراف وإدارة: <strong style="color:#f5d77f;">عبد اللطيف الرفاعي</strong>' +
+      '</div>' +
+      '<div class="footer-actions">' +
+        '<a class="footer-btn-wa" href="' + waLink + '" target="_blank">💬 مراسلة واتساب</a>' +
+        '<a class="footer-btn-call" href="tel:0981701038">📞 اتصال: 0981701038</a>' +
+      '</div>' +
+      '<div class="footer-copy">© جميع الحقوق محفوظة لمتجر الرفاعي أونلاين</div>';
+  }
+})();
+</script>
+
+<style>
+  /* 1. أيقونة المفضلة ❤️ على البطاقات */
+  .alrifai-fav-btn {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(12, 12, 12, 0.85);
+    border: 1.5px solid #d4af37;
+    color: #fff;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+    transition: 0.2s;
+  }
+  .alrifai-fav-btn.active {
+    background: #d4af37;
+    color: #000;
+    transform: scale(1.1);
+  }
+
+  /* 2. شارة التحفيز الذكية (الأكثر طلباً / وصل حديثاً) */
+  .alrifai-smart-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: linear-gradient(135deg, #1b170d, #0a0a0a);
+    color: #f5d77f;
+    border: 1px solid #d4af37;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    z-index: 10;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.7);
+  }
+
+  /* 3. زر فلترة المفضلة في شريط الفرز */
+  #alrifai-fav-filter-btn {
+    background: #141414;
+    color: #f5d77f;
+    border: 1px solid #d4af37;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  #alrifai-fav-filter-btn.active {
+    background: linear-gradient(135deg, #d4af37, #b5891c);
+    color: #000;
+  }
+
+  /* 4. زر "شاور صديقك" المستوحى من شروة */
+  .alrifai-consult-btn {
+    width: 100%;
+    margin-top: 6px;
+    padding: 7px 10px;
+    background: #141414;
+    color: #ddd;
+    border: 1px solid #444;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .alrifai-consult-btn:hover {
+    border-color: #d4af37;
+    color: #f5d77f;
+  }
+</style>
+
+<script>
+(function() {
+  let favList = JSON.parse(localStorage.getItem('alrifai_favs') || '[]');
+  let showingFavsOnly = false;
+  const tagsList = ['🔥 الأكثر طلباً', '✨ وصل حديثاً', '⚡ كمية محدودة'];
+
+  // إضافة زر "المفضلة ❤️" بجانب أزرار الفرز
+  const sortBar = document.getElementById('alrifai-sort-bar');
+  if (sortBar && !document.getElementById('alrifai-fav-filter-btn')) {
+    const favFilterBtn = document.createElement('button');
+    favFilterBtn.type = 'button';
+    favFilterBtn.id = 'alrifai-fav-filter-btn';
+    favFilterBtn.innerHTML = '❤️ المفضلة (<span id="fav-count-num">' + favList.length + '</span>)';
+    favFilterBtn.onclick = function() {
+      if (typeof allProducts === 'undefined' || typeof renderProducts !== 'function') return;
+      showingFavsOnly = !showingFavsOnly;
+      this.classList.toggle('active', showingFavsOnly);
+      if (showingFavsOnly) {
+        const filtered = allProducts.filter(p => favList.includes(String(p.id)));
+        renderProducts(filtered);
+      } else {
+        renderProducts(allProducts);
+      }
+    };
+    sortBar.appendChild(favFilterBtn);
+  }
+
+  function updateFavCount() {
+    const el = document.getElementById('fav-count-num');
+    if (el) el.textContent = favList.length;
+  }
+
+  function applyAmazonSharwaFeatures() {
+    document.querySelectorAll('.alrifai-add-btn-style').forEach((addBtn, index) => {
+      const card = addBtn.closest('[class*="product"], .card') || addBtn.parentElement.parentElement;
+      if (!card) return;
+      if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
+
+      const titleEl = card.querySelector('h3, h4, .title');
+      const pName = titleEl ? titleEl.textContent.trim() : 'منتج مميز';
+      const prodObj = (typeof allProducts !== 'undefined') ? allProducts.find(x => x.name && x.name.trim() === pName) : null;
+      const pId = prodObj ? String(prodObj.id) : pName;
+
+      // 1. إضافة شارة التحفيز الذكية (بدون خصم)
+      if (!card.querySelector('.alrifai-smart-tag')) {
+        const tag = document.createElement('div');
+        tag.className = 'alrifai-smart-tag';
+        tag.textContent = tagsList[index % tagsList.length];
+        card.appendChild(tag);
+      }
+
+      // 2. إضافة أيقونة القلب ❤️ (المفضلة)
+      if (!card.querySelector('.alrifai-fav-btn')) {
+        const favBtn = document.createElement('button');
+        favBtn.type = 'button';
+        favBtn.className = 'alrifai-fav-btn' + (favList.includes(pId) ? ' active' : '');
+        favBtn.innerHTML = favList.includes(pId) ? '❤️' : '🤍';
+        favBtn.title = 'إضافة إلى المفضلة';
+        favBtn.onclick = function(e) {
+          e.stopPropagation();
+          if (favList.includes(pId)) {
+            favList = favList.filter(id => id !== pId);
+            this.classList.remove('active');
+            this.innerHTML = '🤍';
+          } else {
+            favList.push(pId);
+            this.classList.add('active');
+            this.innerHTML = '❤️';
+          }
+          localStorage.setItem('alrifai_favs', JSON.stringify(favList));
+          updateFavCount();
+        };
+        card.appendChild(favBtn);
+      }
+
+      // 3. إضافة زر "شاور صديقك قبل الشراء" (شروة)
+      const parent = addBtn.parentElement;
+      if (parent && !parent.querySelector('.alrifai-consult-btn')) {
+        const consultBtn = document.createElement('button');
+        consultBtn.type = 'button';
+        consultBtn.className = 'alrifai-consult-btn';
+        consultBtn.innerHTML = '👥 شاور صديقك على واتساب';
+        consultBtn.onclick = function() {
+          const shareMsg = 'شو رأيك بهذا المنتج من متجر الرفاعي أونلاين؟ 😍\n*' + pName + '*\nشوفه هنا: ' + window.location.origin + window.location.pathname;
+          window.open(['https:/', 'wa.me', ''].join('/') + '?text=' + encodeURIComponent(shareMsg), '_blank');
+        };
+        parent.appendChild(consultBtn);
+      }
+    });
+  }
+
+  applyAmazonSharwaFeatures();
+  new MutationObserver(applyAmazonSharwaFeatures).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 
     
 </body>
