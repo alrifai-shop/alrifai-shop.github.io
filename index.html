@@ -3040,6 +3040,93 @@ window.fastToggleStock = async function(id, status) {
   else location.reload();
 };
 </script>
+<!-- بداية كود شعار المفضلة في أعلى بطاقة المنتج -->
+<style>
+  .alrifai-fav-btn {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(15, 15, 15, 0.85);
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    color: #fff;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .alrifai-fav-btn:active {
+    transform: scale(0.88);
+  }
+  .alrifai-fav-btn.active {
+    border-color: #ef4444;
+    background: rgba(35, 10, 10, 0.92);
+  }
+</style>
+
+<script>
+(function() {
+  var favs = [];
+  try {
+    favs = JSON.parse(localStorage.getItem('alrifai_favorites') || '[]');
+  } catch (e) {
+    favs = [];
+  }
+
+  function saveFavs() {
+    localStorage.setItem('alrifai_favorites', JSON.stringify(favs));
+  }
+
+  setInterval(function() {
+    if (typeof allProducts === 'undefined' || !allProducts.length) return;
+
+    allProducts.forEach(function(p) {
+      var idStr = String(p.id);
+      var qtyEl = document.getElementById('qty-' + idStr);
+      if (!qtyEl) return;
+
+      var card = qtyEl.closest('#productsGrid > div') || qtyEl.parentElement.parentElement;
+      if (!card || card.querySelector('.alrifai-fav-btn')) return;
+
+      card.style.position = 'relative';
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'alrifai-fav-btn';
+      btn.title = 'إضافة إلى المفضلة';
+
+      var isFav = favs.indexOf(idStr) !== -1;
+      btn.textContent = isFav ? '❤️' : '🤍';
+      if (isFav) btn.classList.add('active');
+
+      btn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var idx = favs.indexOf(idStr);
+        if (idx === -1) {
+          favs.push(idStr);
+          btn.textContent = '❤️';
+          btn.classList.add('active');
+        } else {
+          favs.splice(idx, 1);
+          btn.textContent = '🤍';
+          btn.classList.remove('active');
+        }
+        saveFavs();
+      };
+
+      card.appendChild(btn);
+    });
+  }, 600);
+})();
+</script>
+<!-- نهاية كود شعار المفضلة -->
 
 </body>
 </html>
