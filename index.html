@@ -1380,6 +1380,39 @@ startStore();
 })();
 </script>
 
+<style>
+  /* 1. إخفاء القلب والشارة في حال وجودهما داخل قسم الأزرار السفلي */
+  .alrifai-add-btn-style ~ .alrifai-fav-btn,
+  .alrifai-add-btn-style ~ .alrifai-smart-tag,
+  button ~ .alrifai-fav-btn,
+  button ~ .alrifai-smart-tag {
+    display: none !important;
+  }
+
+  /* 2. توسيط البطاقة الختامية في منتصف الشاشة تماماً */
+  #alrifai-pro-footer {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+  }
+</style>
+
+<script>
+(function(){
+  function removeBottomDuplicates(){
+    document.querySelectorAll('.alrifai-fav-btn, .alrifai-smart-tag').forEach(function(el){
+      const parent = el.parentElement;
+      // إذا كان العنصر موجوداً داخل الحاوية الصغيرة للأزرار (لا تحتوي على صورة) يتم حذفه فوراً
+      if (parent && !parent.querySelector('img')) {
+        el.remove();
+      }
+    });
+  }
+  removeBottomDuplicates();
+  setInterval(removeBottomDuplicates, 500);
+})();
+</script>
 
     
 </body>
