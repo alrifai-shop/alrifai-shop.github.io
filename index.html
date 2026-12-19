@@ -963,6 +963,29 @@ startStore();
   }
 })();
 </script>
+  <script>
+(function(){
+  function fixDuplicateCartButtons(){
+    document.querySelectorAll('.alrifai-add-btn-style').forEach(btn=>{
+      const oc = btn.getAttribute('onclick') || '';
+      if (oc.includes('deleteProduct')) {
+        btn.style.display = 'none';
+      }
+    });
+    document.querySelectorAll('div').forEach(box=>{
+      const btns = Array.from(box.querySelectorAll(':scope > .alrifai-add-btn-style'));
+      if (btns.length > 1) {
+        for (let i = 1; i < btns.length; i++) {
+          btns[i].style.display = 'none';
+        }
+      }
+    });
+  }
+  fixDuplicateCartButtons();
+  new MutationObserver(fixDuplicateCartButtons).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
 
     
 </body>
