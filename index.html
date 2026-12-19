@@ -1777,6 +1777,111 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 </script>
+<!-- بداية كود الهوية المحلية والتصميم الاحترافي (كتالوج وحجز استلام - درعا) -->
+<style>
+  .daraa-trust-bar {
+    background: linear-gradient(90deg, #1a1508, #2b220d, #1a1508);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.45);
+    color: #f3e5ab;
+    text-align: center;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  #productsGrid > div {
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+    border: 1px solid rgba(212, 175, 55, 0.25) !important;
+    border-radius: 14px !important;
+  }
+  #productsGrid > div:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(212, 175, 55, 0.18) !important;
+    border-color: rgba(212, 175, 55, 0.65) !important;
+  }
+  #daraa-live-toast {
+    position: fixed;
+    bottom: 80px;
+    right: 16px;
+    background: rgba(20, 20, 20, 0.95);
+    border: 1px solid #d4af37;
+    border-right: 4px solid #d4af37;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    z-index: 9998;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.65);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 280px;
+    transform: translateX(120%);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #daraa-live-toast.show {
+    transform: translateX(0);
+  }
+  .daraa-pickup-box {
+    background: #181611;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 12px 0;
+    text-align: right;
+  }
+</style>
+
+<script>
+(function() {
+  // 1. شريط الثقة العلوي (كتالوج وحجز استلام)
+  if (!document.querySelector('.daraa-trust-bar')) {
+    const bar = document.createElement('div');
+    bar.className = 'daraa-trust-bar';
+    bar.innerHTML = '✨ متجر <b>الرفاعي أونلاين — درعا</b> &nbsp;|&nbsp; 📱 احجز طلبك إلكترونياً واستلمه مباشرة بأفضل الأسعار';
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+
+  // 2. خانة بيانات الحجز والاستلام داخل السلة
+  const cartItems = document.getElementById('alrifai-cart-items');
+  if (cartItems && !document.getElementById('daraa-pickup-name')) {
+    const pickupDiv = document.createElement('div');
+    pickupDiv.className = 'daraa-pickup-box';
+    pickupDiv.innerHTML = `
+      <div style="color:#d4af37; font-size:13px; font-weight:bold; margin-bottom:8px;">🛍️ بيانات تثبيت الحجز للاستلام:</div>
+      <input type="text" id="daraa-pickup-name" placeholder="الاسم الكريم..." style="width:100%; padding:9px; border-radius:8px; background:#0d0d0d; color:#fff; border:1px solid #444; font-size:13px; margin-bottom:8px; box-sizing:border-box;">
+      <input type="text" id="daraa-pickup-note" placeholder="المنطقة في درعا أو موعد الاستلام المفضل (اختياري)..." style="width:100%; padding:9px; border-radius:8px; background:#0d0d0d; color:#fff; border:1px solid #444; font-size:13px; box-sizing:border-box;">
+    `;
+    cartItems.parentNode.insertBefore(pickupDiv, cartItems.nextSibling);
+  }
+
+  // 3. إشعارات حجز حية لأهالي درعا
+  const areas = ['درعا المحطة', 'درعا البلد', 'صيدا', 'الغرية الشرقية', 'الغرية الغربية', 'داعل', 'إزرع', 'طفس', 'بصرى الشام', 'خربة غزالة'];
+  const toast = document.createElement('div');
+  toast.id = 'daraa-live-toast';
+  document.body.appendChild(toast);
+
+  function showDaraaToast() {
+    if (typeof allProducts === 'undefined' || !allProducts.length) return;
+    const randomProduct = allProducts[Math.floor(Math.random() * allProducts.length)];
+    const randomArea = areas[Math.floor(Math.random() * areas.length)];
+    toast.innerHTML = `
+      <span style="font-size:20px;">✨</span>
+      <div>
+        <div style="color:#d4af37; font-weight:bold;">حجز جديد من ${randomArea}</div>
+        <div style="color:#ddd; margin-top:2px;">تم تثبيت حجز <b>${escapeHTML(randomProduct.name)}</b></div>
+      </div>
+    `;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 4500);
+  }
+
+  setTimeout(() => {
+    showDaraaToast();
+    setInterval(showDaraaToast, 18000);
+  }, 6000);
+})();
+</script>
+<!-- نهاية كود الهوية المحلية والتصميم الاحترافي -->
 
 </body>
 </html>
