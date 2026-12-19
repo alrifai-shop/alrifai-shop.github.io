@@ -2844,6 +2844,50 @@ window.addEventListener('click', async function(e) {
   }
 }, true);
 </script>
+<script>
+// السماح بالدخول المباشر عبر Supabase Auth لأي مستخدم مسجل في لوحة التحكم
+window.addEventListener('DOMContentLoaded', function() {
+  var btn = document.getElementById('doLoginBtn');
+  if (!btn) return;
+  var newBtn = btn.cloneNode(true);
+  btn.parentNode.replaceChild(newBtn, btn);
+
+  newBtn.addEventListener('click', async function(e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    var email = (document.getElementById('loginEmail').value || '').trim();
+    var pass = (document.getElementById('loginPassword').value || '').trim();
+    if (!email || !pass) { alert('يرجى إدخال الإيميل وكلمة السر'); return; }
+
+    newBtn.disabled = true;
+    newBtn.textContent = 'جاري التحقق...';
+    try {
+      var client = window.supabase.createClient(
+        'https://supabase.co',
+        'sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2'
+      );
+      var res = await client.auth.signInWithPassword({ email: email, password: pass });
+      if (res.error) {
+        alert('❌ فشل الدخول: ' + res.error.message);
+      } else {
+        document.getElementById('adminLoginModal').style.display = 'none';
+        var panel = document.getElementById('adminPanel');
+        if (panel) {
+          panel.style.setProperty('display', 'block', 'important');
+          panel.classList.add('open');
+          panel.scrollIntoView({ behavior: 'smooth' });
+        }
+        if (typeof buildProAdminBox === 'function') buildProAdminBox();
+      }
+    } catch (err) {
+      alert('خطأ في الاتصال: ' + err.message);
+    } finally {
+      newBtn.disabled = false;
+      newBtn.textContent = 'دخول';
+    }
+  }, true);
+});
+</script>
 
 </body>
 </html>
