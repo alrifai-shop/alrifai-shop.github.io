@@ -250,6 +250,54 @@
       }
     };
   </script>
+  <!-- إضافة زر اختيار الصورة من الاستوديو مباشرة دون حذف أي سطر -->
+<script>
+(function() {
+  var imgInput = document.getElementById('newImg');
+  if (!imgInput || document.getElementById('studioFilePicker')) return;
+
+  // إخفاء خانة الرابط النصي وإضافة زر اختيار صورة من الهاتف مكانها
+  imgInput.type = 'hidden';
+
+  var pickerBox = document.createElement('div');
+  pickerBox.style.cssText = 'border:1px dashed #d4af37; border-radius:10px; padding:12px; text-align:center; margin-bottom:12px; background:#12100b;';
+  pickerBox.innerHTML =
+    '<label for="studioFilePicker" style="cursor:pointer; color:#d4af37; font-weight:bold; display:block; margin:0;">📷 اضغط هنا لاختيار صورة من استوديو الهاتف</label>' +
+    '<input type="file" id="studioFilePicker" accept="image/*" style="display:none;">' +
+    '<img id="studioImgPreview" style="max-width:120px; max-height:120px; border-radius:8px; margin-top:10px; display:none; border:1px solid #d4af37;">';
+
+  imgInput.parentNode.insertBefore(pickerBox, imgInput);
+
+  document.getElementById('studioFilePicker').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var img = new Image();
+      img.onload = function() {
+        var canvas = document.createElement('canvas');
+        var maxW = 700;
+        var scale = maxW / img.width;
+        if (scale > 1) scale = 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        // وضع الصورة المضغوطة تلقائياً في الحقل الأصلي ليتم نشرها بسلاسة
+        var compressed = canvas.toDataURL('image/jpeg', 0.78);
+        imgInput.value = compressed;
+
+        var prev = document.getElementById('studioImgPreview');
+        prev.src = compressed;
+        prev.style.display = 'inline-block';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+})();
+</script>
+
 </body>
 </html>
 
