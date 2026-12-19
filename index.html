@@ -3713,6 +3713,181 @@ window.fastToggleStock = async function(id, status) {
 })();
 </script>
 <!-- نهاية كود واتساب الذهبي والقلب -->
+<!-- بداية كود: أيقونة واتساب صافية + تفعيل القلب + تكبير الصورة عند الضغط -->
+<style>
+  /* 1. أيقونة واتساب صافية بدون أي خلفية أو دائرة خارجية في الزاوية اليمنى */
+  .alrifai-share-btn {
+    position: absolute !important;
+    top: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 2px !important;
+    color: #25d366 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    z-index: 40 !important;
+  }
+  .alrifai-share-btn:active {
+    transform: scale(0.88);
+  }
+
+  /* 2. زر القلب (المفضلة) واضح وثابت في الزاوية اليسرى */
+  .alrifai-heart-pin {
+    position: absolute !important;
+    top: 9px !important;
+    left: 10px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    font-size: 18px !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+    z-index: 40 !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  .alrifai-heart-pin:active {
+    transform: scale(0.85);
+  }
+
+  /* 3. نافذة عرض وتكبير صورة المنتج عند الضغط عليها */
+  #alrifai-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 999999;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+  }
+  #alrifai-lightbox.open {
+    display: flex;
+  }
+  #alrifai-lightbox img {
+    max-width: 90vw;
+    max-height: 62vh;
+    border-radius: 18px;
+    border: 2px solid #d4af37;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.8);
+    object-fit: contain;
+    background: #111;
+  }
+</style>
+
+<!-- نافذة تكبير الصورة -->
+<div id="alrifai-lightbox" onclick="if(event.target===this) this.classList.remove('open')">
+  <button type="button" onclick="document.getElementById('alrifai-lightbox').classList.remove('open')" style="position:absolute; top:18px; right:18px; background:#d4af37; color:#000; border:none; width:34px; height:34px; border-radius:50%; font-weight:bold; font-size:18px; cursor:pointer;">✕</button>
+  <img id="lb-img" src="" alt="">
+  <h3 id="lb-title" style="color:#fff; margin:14px 0 4px; font-size:19px;"></h3>
+  <div id="lb-price" style="color:#d4af37; font-weight:bold; font-size:16px; margin-bottom:6px;"></div>
+  <p id="lb-desc" style="color:#bbb; font-size:13px; max-width:340px; margin:0;"></p>
+</div>
+
+<script>
+(function() {
+  // قراءة وتحديث المفضلة من نفس مفتاح المتجر الأصلي
+  function getStoredFavs() {
+    try {
+      var raw = localStorage.getItem('alrifai_favorites') || localStorage.getItem('favorites') || '[]';
+      return JSON.parse(raw).map(String);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveStoredFavs(arr) {
+    localStorage.setItem('alrifai_favorites', JSON.stringify(arr));
+    localStorage.setItem('favorites', JSON.stringify(arr));
+    // تحديث عداد المفضلة في أعلى الصفحة إن وجد
+    var favCountEl = document.getElementById('favCount');
+    if (favCountEl) favCountEl.textContent = arr.length;
+  }
+
+  setInterval(function() {
+    if (typeof allProducts === 'undefined' || !allProducts.length) return;
+    var favs = getStoredFavs();
+
+    allProducts.forEach(function(p) {
+      var idStr = String(p.id);
+      var qtyEl = document.getElementById('qty-' + idStr);
+      if (!qtyEl) return;
+
+      var card = qtyEl.closest('#productsGrid > div') || qtyEl.parentElement.parentElement;
+      if (!card) return;
+      card.style.setProperty('position', 'relative', 'important');
+
+      // 1. جعل أيقونة واتساب صافية بدون أي خلفية أو دائرة حولها
+      var sBtn = card.querySelector('.alrifai-share-btn');
+      if (sBtn && !sBtn.dataset.pureWa) {
+        sBtn.dataset.pureWa = '1';
+        sBtn.title = 'استشر صديقاً عبر واتساب';
+        sBtn.innerHTML =
+          '<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">' +
+            '<path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.473 1.332 4.986L2 22l5.188-1.359a9.93 9.93 0 0 0 4.843 1.258h.004c5.515 0 9.969-4.453 9.969-9.969A9.91 9.91 0 0 0 19.08 4.92 9.91 9.91 0 0 0 12.031 2zm5.805 14.156c-.246.691-1.426 1.32-1.98 1.402-.508.074-1.152.105-1.859-.117-.43-.137-.98-.32-1.684-.625-2.961-1.277-4.895-4.262-5.043-4.461-.148-.199-1.203-1.602-1.203-3.055 0-1.453.762-2.168 1.031-2.465.27-.297.59-.371.785-.371.195 0 .391.004.562.012.18.008.422-.07.66.504.246.594.836 2.039.91 2.188.074.148.125.32.023.516-.098.199-.148.32-.297.492-.148.172-.312.383-.445.516-.148.148-.305.309-.133.605.176.297.777 1.281 1.668 2.074 1.148 1.023 2.113 1.34 2.41 1.488.297.148.469.125.641-.074.176-.199.738-.859.938-1.156.195-.297.391-.246.66-.148.27.098 1.719.812 2.012.957.297.148.492.223.566.348.074.125.074.715-.172 1.406z"/>' +
+          '</svg>';
+      }
+
+      // 2. إظهار وتفعيل زر القلب (المفضلة) في أعلى اليسار
+      card.querySelectorAll('.alrifai-fav-btn').forEach(function(old) { old.remove(); });
+      if (!card.querySelector('.alrifai-heart-pin')) {
+        var hBtn = document.createElement('button');
+        hBtn.type = 'button';
+        hBtn.className = 'alrifai-heart-pin';
+        hBtn.title = 'إضافة للمفضلة';
+        var isFav = favs.indexOf(idStr) !== -1;
+        hBtn.textContent = isFav ? '❤️' : '🤍';
+
+        hBtn.onclick = function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (typeof toggleFavorite === 'function') {
+            toggleFavorite(p.id);
+          }
+          var list = getStoredFavs();
+          var idx = list.indexOf(idStr);
+          if (idx === -1) {
+            list.push(idStr);
+            hBtn.textContent = '❤️';
+          } else {
+            list.splice(idx, 1);
+            hBtn.textContent = '🤍';
+          }
+          saveStoredFavs(list);
+        };
+        card.appendChild(hBtn);
+      }
+
+      // 3. تفعيل تكبير وعرض صورة المنتج عند الضغط عليها
+      var img = card.querySelector('img');
+      if (img && !img.dataset.zoomReady) {
+        img.dataset.zoomReady = '1';
+        img.style.cursor = 'zoom-in';
+        img.onclick = function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          document.getElementById('lb-img').src = img.src;
+          document.getElementById('lb-title').textContent = p.name || '';
+          document.getElementById('lb-price').textContent = Number(p.price || 0).toLocaleString('en-US') + ' ل.س';
+          document.getElementById('lb-desc').textContent = p.description || p.desc || '';
+          document.getElementById('alrifai-lightbox').classList.add('open');
+        };
+      }
+    });
+  }, 400);
+})();
+</script>
+<!-- نهاية كود واتساب الصافي وتفعيل القلب وتكبير الصورة -->
 
 </body>
 </html>
