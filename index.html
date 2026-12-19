@@ -850,6 +850,119 @@ startStore();
 
 
 
+<style>
+#alrifai-trust-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:650px;margin:12px auto 16px;padding:0 12px;direction:rtl;position:relative;z-index:5}
+.trust-card{background:linear-gradient(145deg,#1b170d,#0d0d0d);border:1px solid rgba(212,175,55,.5);border-radius:14px;padding:10px 8px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.65);text-decoration:none}
+.trust-icon{font-size:20px;display:block;margin-bottom:4px}
+.trust-title{color:#f5d77f;font-size:12px;font-weight:800;display:block}
+.trust-sub{color:#bbb;font-size:10.5px;display:block;margin-top:2px}
+#alrifai-sort-bar{display:flex;justify-content:center;gap:8px;margin:0 auto 18px;padding:0 12px;direction:rtl;position:relative;z-index:5}
+.sort-pill{background:#141414;color:#ddd;border:1px solid #444;padding:7px 14px;border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer}
+.sort-pill.active,.sort-pill:hover{background:linear-gradient(135deg,#d4af37,#b5891c);color:#000;border-color:#d4af37}
+.alrifai-verified-badge{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#d4af37,#f5d77f);color:#000;font-size:12px;font-weight:900;padding:2px 9px;border-radius:20px;margin-right:6px;vertical-align:middle;box-shadow:0 0 10px rgba(212,175,55,.45)}
+.alrifai-ask-btn{width:100%;margin-top:7px;padding:7px 10px;background:rgba(212,175,55,.1);color:#f5d77f;border:1px solid rgba(212,175,55,.45);border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#alrifai-social-proof{position:fixed;top:56px;right:12px;background:rgba(15,13,8,.95);border:1px solid #d4af37;border-radius:14px;padding:8px 14px;color:#fff;font-size:12px;z-index:9995;box-shadow:0 6px 20px rgba(0,0,0,.8);direction:rtl;display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(-10px);transition:.4s;pointer-events:none}
+#alrifai-social-proof.visible{opacity:1;transform:translateY(0)}
+#alrifai-pro-footer{max-width:650px;margin:35px auto 95px;padding:22px 16px;background:linear-gradient(180deg,#15120a 0%,#090909 100%);border:1.5px solid rgba(212,175,55,.45);border-radius:20px;text-align:center;color:#ddd;direction:rtl;box-shadow:0 8px 25px rgba(0,0,0,.85)}
+.footer-brand{color:#f5d77f;font-size:17px;font-weight:800;margin-bottom:8px}
+.footer-policy{font-size:12.5px;color:#ccc;line-height:1.7;margin-bottom:14px}
+.footer-wa-btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1f1a0d,#0d0d0d);color:#f5d77f;border:1.5px solid #d4af37;padding:10px 22px;border-radius:50px;font-size:13.5px;font-weight:700;text-decoration:none}
+</style>
+
+<div id="alrifai-social-proof"><span style="font-size:16px">🛡️</span><span id="social-proof-text">متجر موثق • بإشراف عبد اللطيف الرفاعي</span></div>
+
+<script>
+(function(){
+  const waBase=['https:/','wa.me','963981701038'].join('/');
+  function cleanStoreUI(){
+    const catBar=document.getElementById('categoriesBar');
+    if(catBar)catBar.style.display='none';
+    document.querySelectorAll('div,span,p,small').forEach(el=>{
+      if(el.children.length===0){
+        const t=(el.textContent||'').trim();
+        if(t.includes('تم الاتصال')||t.includes('متصل بـ'))el.style.display='none';
+      }
+    });
+  }
+  cleanStoreUI();setTimeout(cleanStoreUI,700);setTimeout(cleanStoreUI,1800);
+
+  const mainTitle=document.querySelector('h1');
+  if(mainTitle&&!mainTitle.querySelector('.alrifai-verified-badge')){
+    const badge=document.createElement('span');
+    badge.className='alrifai-verified-badge';
+    badge.textContent='موثق ✓';
+    mainTitle.appendChild(badge);
+  }
+
+  const searchWrap=document.getElementById('alrifai-search-wrap')||document.getElementById('categoriesBar');
+  if(searchWrap&&!document.getElementById('alrifai-trust-strip')){
+    const trustDiv=document.createElement('div');
+    trustDiv.id='alrifai-trust-strip';
+    trustDiv.innerHTML='<a class="trust-card" href="'+waBase+'" target="_blank"><span class="trust-icon">💬</span><span class="trust-title">تفاصيل أكثر على واتساب</span><span class="trust-sub">رد مباشر من الإدارة</span></a><div class="trust-card"><span class="trust-icon">⭐</span><span class="trust-title">جودة وسعر منافس</span><span class="trust-sub">ثقة زبائننا أولويتنا</span></div>';
+
+    const sortDiv=document.createElement('div');
+    sortDiv.id='alrifai-sort-bar';
+    sortDiv.innerHTML='<button type="button" class="sort-pill active" data-sort="default">✨ الأحدث</button><button type="button" class="sort-pill" data-sort="low">📉 الأرخص سعراً</button><button type="button" class="sort-pill" data-sort="high">📈 الأعلى سعراً</button>';
+
+    searchWrap.parentNode.insertBefore(trustDiv,searchWrap.nextSibling);
+    trustDiv.parentNode.insertBefore(sortDiv,trustDiv.nextSibling);
+
+    sortDiv.querySelectorAll('.sort-pill').forEach(btn=>{
+      btn.addEventListener('click',function(){
+        sortDiv.querySelectorAll('.sort-pill').forEach(b=>b.classList.remove('active'));
+        this.classList.add('active');
+        if(typeof allProducts==='undefined'||typeof renderProducts!=='function')return;
+        let sorted=[...allProducts];
+        const mode=this.dataset.sort;
+        const getPrice=p=>Number(String(p.price??0).replace(/[^0-9.]/g,''))||0;
+        if(mode==='low')sorted.sort((a,b)=>getPrice(a)-getPrice(b));
+        else if(mode==='high')sorted.sort((a,b)=>getPrice(b)-getPrice(a));
+        renderProducts(sorted);
+      });
+    });
+  }
+
+  function addAskButtons(){
+    document.querySelectorAll('.alrifai-add-btn-style').forEach(addBtn=>{
+      const parent=addBtn.parentElement;
+      if(!parent||parent.querySelector('.alrifai-ask-btn'))return;
+      const askBtn=document.createElement('button');
+      askBtn.type='button';
+      askBtn.className='alrifai-ask-btn';
+      askBtn.innerHTML='💬 تفاصيل أكثر عن المنتج (واتساب)';
+      askBtn.onclick=function(){
+        const card=addBtn.closest('div');
+        const titleEl=card?card.querySelector('h3,h4,.title'):null;
+        const pName=titleEl?titleEl.textContent.trim():'هذا المنتج';
+        const q='مرحباً الرفاعي أونلاين، أود معرفة تفاصيل أكثر عن المنتج: *'+pName+'*';
+        window.open(waBase+'?text='+encodeURIComponent(q),'_blank');
+      };
+      parent.appendChild(askBtn);
+    });
+  }
+  addAskButtons();
+  new MutationObserver(addAskButtons).observe(document.body,{childList:true,subtree:true});
+
+  const proofMsgs=['💬 تواصل مباشر مع الإدارة: 0981701038','⭐ منتجات مختارة بعناية وبأفضل الأسعار','🤝 إدارة موثقة بإشراف: عبد اللطيف الرفاعي'];
+  let pIdx=0;
+  const proofBox=document.getElementById('alrifai-social-proof');
+  const proofTxt=document.getElementById('social-proof-text');
+  setInterval(()=>{
+    if(!proofBox)return;
+    proofTxt.textContent=proofMsgs[pIdx%proofMsgs.length];
+    pIdx++;
+    proofBox.classList.add('visible');
+    setTimeout(()=>proofBox.classList.remove('visible'),4000);
+  },11000);
+
+  if(!document.getElementById('alrifai-pro-footer')){
+    const footer=document.createElement('div');
+    footer.id='alrifai-pro-footer';
+    footer.innerHTML='<div class="footer-brand">✦ الرفاعي أونلاين للتجارة والتسوق ✦</div><div class="footer-policy">✔️ منتجات مختارة بعناية وبأفضل الأسعار.<br>✔️ تفاصيل أكثر واستفسارات مباشرة على واتساب.<br>إدارة المتجر: <strong>عبد اللطيف الرفاعي</strong> • 0981701038</div><a class="footer-wa-btn" href="'+waBase+'" target="_blank">💬 تواصل مباشر مع الإدارة عبر واتساب</a>';
+    document.body.appendChild(footer);
+  }
+})();
+</script>
 
     
 </body>
