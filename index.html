@@ -3328,6 +3328,269 @@ window.fastToggleStock = async function(id, status) {
 })();
 </script>
 <!-- نهاية كود ضغط المسافات -->
+<!-- بداية كود التصميم الأنيق والمنظم بدون أي فوضى -->
+<style>
+  /* 1. إخفاء جميع الإشعارات العائمة وأزرار الإدارة القديمة لتجنب الفوضى */
+  #daraa-live-toast,
+  button[onclick="openLoginModal()"],
+  #connectionStatus,
+  .daraa-pickup-box,
+  .daraa-delivery-box {
+    display: none !important;
+  }
+
+  /* 2. شريط علوي هادئ وأنيق */
+  .alrifai-clean-bar {
+    background: #14120d;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+    color: #e6d598;
+    text-align: center;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+  }
+
+  /* 3. شبكة المنتجات بمسافات متساوية ومريحة للعين */
+  #productsGrid {
+    gap: 12px !important;
+    padding: 10px !important;
+  }
+
+  /* 4. تصميم البطاقة بتوازن هندسي ونظافة عالية */
+  #productsGrid > div {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    text-align: center !important;
+    background: #131313 !important;
+    border: 1px solid rgba(212, 175, 55, 0.25) !important;
+    border-radius: 18px !important;
+    padding: 14px 10px 12px 10px !important;
+    gap: 6px !important;
+    min-height: auto !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4) !important;
+  }
+
+  /* 5. صورة المنتج دائرية بإطار ذهبي رفيع */
+  #productsGrid > div img {
+    width: 88px !important;
+    height: 88px !important;
+    min-width: 88px !important;
+    min-height: 88px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    border: 1.5px solid #d4af37 !important;
+    margin: 6px auto 4px auto !important;
+    display: block !important;
+  }
+
+  /* 6. كبسولة العدد (+ / -) مدمجة تحت الدائرة */
+  .alrifai-modern-qty {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    background: #1b1914 !important;
+    border: 1px solid rgba(212, 175, 55, 0.35) !important;
+    border-radius: 50px !important;
+    padding: 2px 8px !important;
+    margin: 0 auto 4px auto !important;
+  }
+  .alrifai-modern-qty button {
+    width: 21px !important;
+    height: 21px !important;
+    min-width: 21px !important;
+    border-radius: 50% !important;
+    border: none !important;
+    background: #d4af37 !important;
+    color: #000 !important;
+    font-weight: bold !important;
+    font-size: 13px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+  }
+  .alrifai-modern-qty span {
+    color: #fff !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    min-width: 14px !important;
+  }
+
+  /* 7. اسم المنتج والسعر في سطر واحد منظم */
+  #productsGrid > div h3,
+  #productsGrid > div .product-title {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #f5f5f5 !important;
+    margin: 2px 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 95% !important;
+  }
+  #productsGrid > div [id^="total-"],
+  #productsGrid > div .product-price {
+    display: block !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #d4af37 !important;
+    margin: 2px 0 6px 0 !important;
+    white-space: nowrap !important;
+  }
+
+  /* 8. زر الإضافة للسلة قصير وأنيق */
+  #productsGrid > div button:not(.alrifai-fav-btn):not(.alrifai-share-btn):not(.alrifai-modern-qty button) {
+    width: auto !important;
+    min-width: 112px !important;
+    padding: 6px 14px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    border-radius: 50px !important;
+    background: linear-gradient(135deg, #d4af37, #b8860b) !important;
+    color: #000 !important;
+    border: none !important;
+    white-space: nowrap !important;
+    margin: 2px auto 0 auto !important;
+  }
+
+  /* 9. أيقونة المفضلة (القلب) وأيقونة الاستشارة بحجم موحد وهادئ */
+  .alrifai-fav-btn,
+  .alrifai-share-btn {
+    position: absolute !important;
+    top: 9px !important;
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 50% !important;
+    background: rgba(20, 20, 20, 0.85) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    z-index: 20 !important;
+    padding: 0 !important;
+  }
+  .alrifai-fav-btn {
+    left: 9px !important;
+    border: 1px solid rgba(212, 175, 55, 0.35) !important;
+    font-size: 14px !important;
+  }
+  .alrifai-fav-btn.active {
+    border-color: #ef4444 !important;
+    background: rgba(50, 12, 12, 0.9) !important;
+  }
+  .alrifai-share-btn {
+    right: 9px !important;
+    border: 1px solid rgba(37, 211, 102, 0.4) !important;
+    color: #25d366 !important;
+  }
+</style>
+
+<script>
+(function() {
+  // إزالة الشريط المكرر واستبداله بالشريط الهادئ الواحد
+  document.querySelectorAll('.daraa-trust-bar, .alrifai-daraa-banner').forEach(function(el) { el.remove(); });
+  if (!document.querySelector('.alrifai-clean-bar')) {
+    var bar = document.createElement('div');
+    bar.className = 'alrifai-clean-bar';
+    bar.innerHTML = 'متجر <b>الرفاعي أونلاين — درعا</b> &nbsp;•&nbsp; حجز إلكتروني واستلام مباشر';
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+
+  var favs = [];
+  try { favs = JSON.parse(localStorage.getItem('alrifai_favorites') || '[]'); } catch (e) { favs = []; }
+  function saveFavs() { localStorage.setItem('alrifai_favorites', JSON.stringify(favs)); }
+
+  setInterval(function() {
+    document.querySelectorAll('input[placeholder*="العنوان"]').forEach(function(inp) {
+      inp.placeholder = 'المنطقة في درعا / رقم الهاتف *';
+    });
+
+    if (typeof allProducts === 'undefined' || !allProducts.length) return;
+
+    allProducts.forEach(function(p) {
+      var idStr = String(p.id);
+      var qtyEl = document.getElementById('qty-' + idStr);
+      if (!qtyEl) return;
+
+      var card = qtyEl.closest('#productsGrid > div') || qtyEl.parentElement.parentElement;
+      if (!card) return;
+
+      var img = card.querySelector('img');
+      var qtyBox = qtyEl.parentElement;
+      if (img && qtyBox && !qtyBox.classList.contains('alrifai-modern-qty')) {
+        qtyBox.classList.add('alrifai-modern-qty');
+        img.insertAdjacentElement('afterend', qtyBox);
+      }
+
+      if (!card.dataset.cleanLayout) {
+        card.querySelectorAll('div, span, p, label').forEach(function(el) {
+          var txt = (el.textContent || '').trim();
+          if (txt === 'الكمية:' || txt === 'المجموع النهائي') el.style.display = 'none';
+        });
+        card.querySelectorAll('button').forEach(function(b) {
+          if (b.textContent.indexOf('إضافة') !== -1) b.innerHTML = '🛒 أضف للسلة';
+        });
+        card.dataset.cleanLayout = '1';
+      }
+
+      if (!card.dataset.badgeDone) {
+        if (p.old_price && Number(p.old_price) > Number(p.price)) {
+          var priceEl = card.querySelector('[id^="total-"]') || card.querySelector('.product-price');
+          if (priceEl) {
+            priceEl.innerHTML += ' <span style="text-decoration:line-through; color:#777; font-size:11px; margin-right:4px;">' + Number(p.old_price).toLocaleString('en-US') + '</span>';
+          }
+        }
+        if (p.in_stock === false) {
+          card.style.opacity = '0.6';
+          var outBadge = document.createElement('div');
+          outBadge.textContent = 'نفدت الكمية';
+          outBadge.style.cssText = 'background:#7f1d1d; color:#fecaca; padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:bold;';
+          card.insertBefore(outBadge, card.firstChild);
+        }
+        card.dataset.badgeDone = '1';
+      }
+
+      if (!card.querySelector('.alrifai-fav-btn')) {
+        var favBtn = document.createElement('button');
+        favBtn.type = 'button';
+        favBtn.className = 'alrifai-fav-btn';
+        var isFav = favs.indexOf(idStr) !== -1;
+        favBtn.textContent = isFav ? '❤️' : '🤍';
+        if (isFav) favBtn.classList.add('active');
+        favBtn.onclick = function(e) {
+          e.preventDefault(); e.stopPropagation();
+          var idx = favs.indexOf(idStr);
+          if (idx === -1) { favs.push(idStr); favBtn.textContent = '❤️'; favBtn.classList.add('active'); }
+          else { favs.splice(idx, 1); favBtn.textContent = '🤍'; favBtn.classList.remove('active'); }
+          saveFavs();
+        };
+        card.appendChild(favBtn);
+      }
+
+      if (!card.querySelector('.alrifai-share-btn')) {
+        var shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.className = 'alrifai-share-btn';
+        shareBtn.title = 'استشر صديقاً عبر واتساب';
+        shareBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>';
+        shareBtn.onclick = function(e) {
+          e.preventDefault(); e.stopPropagation();
+          var msg = 'شو رأيك بهذا المنتج من متجر الرفاعي أونلاين؟ 🤔\n▪️ ' + (p.name || '') + ' (' + Number(p.price || 0).toLocaleString('en-US') + ' ل.س)\nhttps://' + 'alrifai-shop.github.io/';
+          window.open('https://' + 'wa.me/?text=' + encodeURIComponent(msg), '_blank');
+        };
+        card.appendChild(shareBtn);
+      }
+    });
+  }, 500);
+})();
+</script>
+<!-- نهاية كود التصميم الأنيق والمنظم -->
 
 </body>
 </html>
