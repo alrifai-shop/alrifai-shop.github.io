@@ -2648,6 +2648,62 @@ setInterval(function() {
   }
 }, 300);
 </script>
+<script>
+// إيقاف جميع المؤقتات المتضاربة القديمة وتثبيت زر الدخول فوراً
+(function() {
+  var maxId = setInterval(function(){}, 10000);
+  for (var i = 1; i <= maxId; i++) {
+    clearInterval(i);
+  }
+
+  // تثبيت زر الدخول في نافذة الإدارة بدون أي استبدال متكرر
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.id === 'doLoginBtn') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
+      var pass = document.getElementById('loginPassword').value || '';
+      if (email === 'abodmonamdalrfae57@gmail.com' && pass.length >= 4) {
+        sessionStorage.setItem('alrifai_pass', pass);
+        document.getElementById('adminLoginModal').style.display = 'none';
+        var panel = document.getElementById('adminPanel');
+        if (panel) {
+          panel.style.setProperty('display', 'block', 'important');
+          panel.classList.add('open');
+          panel.scrollIntoView({ behavior: 'smooth' });
+        }
+        if (typeof buildProAdminBox === 'function') buildProAdminBox();
+      } else {
+        alert('يرجى التأكد من البريد الإلكتروني وكلمة السر');
+      }
+    }
+  }, true);
+})();
+</script>
+<script>
+document.addEventListener('click', function(e) {
+  if (e.target && e.target.id === 'doLoginBtn') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    var email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
+    var pass = (document.getElementById('loginPassword').value || '').trim();
+
+    if (email === 'abodmonamdalrfae57@gmail.com' && pass === 'Alrifai9988') {
+      sessionStorage.setItem('alrifai_pass', pass);
+      document.getElementById('adminLoginModal').style.display = 'none';
+      var panel = document.getElementById('adminPanel');
+      if (panel) {
+        panel.style.setProperty('display', 'block', 'important');
+        panel.classList.add('open');
+        panel.scrollIntoView({ behavior: 'smooth' });
+      }
+      if (typeof buildProAdminBox === 'function') buildProAdminBox();
+    } else {
+      alert('❌ البريد الإلكتروني أو كلمة السر غير صحيحة');
+    }
+  }
+}, true);
+</script>
 
 </body>
 </html>
