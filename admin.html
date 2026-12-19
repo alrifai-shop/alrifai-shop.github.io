@@ -297,6 +297,18 @@
   });
 })();
 </script>
+<script>
+// تصحيح اسم عمود الصورة تلقائياً من image_url إلى image عند نشر المنتج
+(function() {
+  var origFetch = window.fetch;
+  window.fetch = function(url, options) {
+    if (options && options.method === 'POST' && typeof options.body === 'string' && options.body.indexOf('image_url') !== -1) {
+      options.body = options.body.replace(/"image_url"/g, '"image"');
+    }
+    return origFetch.apply(this, arguments);
+  };
+})();
+</script>
 
 </body>
 </html>
