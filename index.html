@@ -662,7 +662,6 @@ startStore();
 
   let alrifaiCart = JSON.parse(localStorage.getItem('alrifai_cart') || '[]');
   let toastTimer = null;
-
   function showAlrifaiAlert(title, subtitle, icon, duration) {
     const toast = document.getElementById('alrifai-toast');
     if (!toast) return;
@@ -676,77 +675,174 @@ startStore();
     toastTimer = setTimeout(() => { toast.classList.remove('show'); }, duration || 2200);
   }
 
-<style>
-  #alrifai-moving-bar {
-    width: 100%;
-    background: linear-gradient(90deg, #080808 0%, #1e190c 50%, #080808 100%);
-    border-bottom: 2px solid #d4af37;
-    color: #f5d77f;
-    padding: 11px 0;
-    overflow: hidden;
-    position: relative;
-    z-index: 9999;
-    box-shadow: 0 5px 18px rgba(212, 175, 55, 0.3);
-    direction: ltr;
-  }
-  .alrifai-moving-track {
-    display: flex;
-    width: max-content;
-    animation: alrifaiMarqueeSmooth 18s linear infinite;
-  }
-  #alrifai-moving-bar:hover .alrifai-moving-track,
-  #alrifai-moving-bar:active .alrifai-moving-track {
-    animation-play-state: paused;
-  }
-  .alrifai-moving-text {
-    white-space: nowrap;
-    font-size: 15px;
-    font-weight: 800;
-    padding: 0 35px;
-    direction: rtl;
-    letter-spacing: 0.3px;
-  }
-  @keyframes alrifaiMarqueeSmooth {
-    0% { transform: translateX(-50%); }
-    100% { transform: translateX(0%); }
-  }
-</style>
+  window.alert = function(t) {
+    showAlrifaiAlert('تنبيه من المتجر', String(t || ''), '✦', 3000);
+  };
 
-<script>
-(function() {
-  // 1. إضافة الشريط الترحيبي المتحرك في أعلى الصفحة تماماً
-  ['alrifai-top-bar', 'alrifai-welcome-banner', 'alrifai-moving-bar'].forEach(id => {
-    const oldEl = document.getElementById(id);
-    if (oldEl) oldEl.remove();
-  });
+  const cartBtn = document.getElementById('alrifai-cart-btn');
+  if (cartBtn) {
+    cartBtn.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at top,#262010,#090909);color:#f5d77f;font-size:28px;box-shadow:0 10px 28px rgba(0,0,0,.9),0 0 20px rgba(212,175,55,.45);cursor:pointer;z-index:9998;display:flex;align-items:center;justify-content:center;border:2.5px solid #d4af37;';
+    cartBtn.innerHTML = '<span>🛍️</span><span id="alrifai-cart-count" style="position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;padding:0 6px;border-radius:50px;background:linear-gradient(135deg,#d4af37,#b5891c);color:#000;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #090909;">0</span>';
+  }
 
-  const msg = '✦ &nbsp; مرحباً بكم في الرفاعي أونلاين &nbsp; • &nbsp; نسعى لتقديم أفضل المنتجات بأفضل الأسعار &nbsp; • &nbsp; للتواصل مع الإدارة: عبد اللطيف الرفاعي 0981701038 &nbsp; ✦';
-  const bar = document.createElement('div');
-  bar.id = 'alrifai-moving-bar';
-  bar.innerHTML = '<div class="alrifai-moving-track"><div class="alrifai-moving-text">' + msg + '</div><div class="alrifai-moving-text">' + msg + '</div></div>';
-  document.body.insertBefore(bar, document.body.firstChild);
+  const isSecretAdmin = new URLSearchParams(window.location.search).get('admin') === 'alrifai99';
+  function manageAdminLock() {
+    document.querySelectorAll('button, a, div').forEach(el => {
+      if (el.closest('#alrifai-top-bar') || el.closest('#alrifai-cart-modal')) return;
+      const txt = (el.textContent || '').trim();
+      const oc = el.getAttribute('onclick') || '';
+      if (txt === '🔒' || txt === '🔓' || oc.includes('Admin') || oc.includes('admin')) {
+        el.style.display = isSecretAdmin ? '' : 'none';
+      }
+    });
+  }
+  manageAdminLock();
+  setTimeout(manageAdminLock, 800);
 
-  // 2. إخفاء قفل الإدارة عن الزوار وفتحه عبر الرابط السري فقط
-  const SECRET_KEY = 'alrifai99';
-  const isSecretAdmin = new URLSearchParams(window.location.search).get('admin') === SECRET_KEY;
-
-  function hideOrShowAdminLock() {
-    document.querySelectorAll('button, a, div, span').forEach(el => {
-      if (el.closest('#alrifai-moving-bar')) return;
-      if (el.children.length === 0) {
-        const t = (el.textContent || '').trim();
-        if (t === '🔒' || t === '🔓' || t.includes('الإدارة') || t.includes('لوحة التحكم') || t.includes('قفل')) {
-          el.style.display = isSecretAdmin ? 'inline-block' : 'none';
-        }
+  const catBar = document.getElementById('categoriesBar');
+  if (catBar && !document.getElementById('alrifai-search-wrap')) {
+    const searchDiv = document.createElement('div');
+    searchDiv.id = 'alrifai-search-wrap';
+    const searchInput = document.createElement('input');
+    searchInput.type = 'text';
+    searchInput.id = 'alrifai-search';
+    searchInput.placeholder = '🔍 ابحث عن منتج في الرفاعي أونلاين...';
+    searchDiv.appendChild(searchInput);
+    catBar.parentNode.insertBefore(searchDiv, catBar);
+    searchInput.addEventListener('input', function(e) {
+      const term = e.target.value.trim().toLowerCase();
+      if (typeof allProducts !== 'undefined' && typeof renderProducts === 'function') {
+        renderProducts(allProducts.filter(p => (p.name && p.name.toLowerCase().includes(term)) || (p.description && p.description.toLowerCase().includes(term))));
       }
     });
   }
 
-  hideOrShowAdminLock();
-  setTimeout(hideOrShowAdminLock, 800);
-  setTimeout(hideOrShowAdminLock, 2000);
+  function styleStoreButtons() {
+    document.querySelectorAll('button').forEach(btn => {
+      if (btn.closest('#alrifai-cart-modal') || btn.id === 'alrifai-install-btn') return;
+      const txt = (btn.textContent || '').trim();
+      if (txt.includes('واتساب') || txt.includes('اطلب')) {
+        btn.textContent = '🛒 إضافة إلى السلة';
+        btn.classList.add('alrifai-add-btn-style');
+      }
+      if (txt === '+' || txt === '-' || txt === '−') {
+        btn.classList.add('alrifai-round-qty-btn');
+        btn.style.borderRadius = '50%';
+        btn.style.width = '34px';
+        btn.style.height = '34px';
+      }
+    });
+  }
+  styleStoreButtons();
+  new MutationObserver(styleStoreButtons).observe(document.body, { childList: true, subtree: true });
+
+  window.orderProduct = function(id) {
+    if (typeof allProducts !== 'undefined') {
+      const p = allProducts.find(x => String(x.id) === String(id));
+      if (p) {
+        const qty = (typeof quantities !== 'undefined' && quantities[id]) ? quantities[id] : 1;
+        const price = Number(String(p.price ?? 0).replace(/[^0-9.]/g, '')) || 0;
+        const existing = alrifaiCart.find(item => String(item.id) === String(id));
+        if (existing) existing.qty += qty;
+        else alrifaiCart.push({ id: p.id, name: p.name, price: price, qty: qty });
+        saveAlrifaiCart();
+        showAlrifaiAlert('تمت الإضافة بنجاح', '', '✓', 2000);
+      }
+    }
+  };
+
+  window.changeAlrifaiCartQty = function(index, delta) {
+    alrifaiCart[index].qty += delta;
+    if (alrifaiCart[index].qty <= 0) alrifaiCart.splice(index, 1);
+    saveAlrifaiCart();
+  };
+
+  function saveAlrifaiCart() {
+    localStorage.setItem('alrifai_cart', JSON.stringify(alrifaiCart));
+    updateAlrifaiCartUI();
+  }
+
+  function updateAlrifaiCartUI() {
+    const countEl = document.getElementById('alrifai-cart-count');
+    if (countEl) countEl.textContent = alrifaiCart.reduce((s, i) => s + i.qty, 0);
+    const list = document.getElementById('alrifai-cart-items');
+    let total = 0;
+    list.innerHTML = '';
+    if (alrifaiCart.length === 0) {
+      const p = document.createElement('p');
+      p.style.cssText = 'text-align:center;color:#888';
+      p.textContent = 'السلة فارغة حالياً.. اضغط "إضافة إلى السلة" تحت أي منتج لجمعه هنا';
+      list.appendChild(p);
+      document.getElementById('alrifai-cart-total').textContent = '';
+      return;
+    }
+    alrifaiCart.forEach((item, i) => {
+      total += item.price * item.qty;
+      const row = document.createElement('div');
+      row.className = 'cart-item';
+      const info = document.createElement('div');
+      const tDiv = document.createElement('div');
+      tDiv.style.fontWeight = 'bold';
+      tDiv.textContent = item.name;
+      const sDiv = document.createElement('div');
+      sDiv.style.cssText = 'font-size:13px;color:#d4af37';
+      sDiv.textContent = item.price.toLocaleString('en-US') + ' ل.س × ' + item.qty;
+      info.append(tDiv, sDiv);
+      const ctrls = document.createElement('div');
+      ctrls.className = 'cart-qty';
+      const pBtn = document.createElement('button');
+      pBtn.className = 'alrifai-round-qty-btn';
+      pBtn.textContent = '+';
+      pBtn.onclick = () => changeAlrifaiCartQty(i, 1);
+      const qSp = document.createElement('span');
+      qSp.style.cssText = 'margin:0 8px;font-weight:bold';
+      qSp.textContent = item.qty;
+      const mBtn = document.createElement('button');
+      mBtn.className = 'alrifai-round-qty-btn';
+      mBtn.textContent = '-';
+      mBtn.onclick = () => changeAlrifaiCartQty(i, -1);
+      ctrls.append(pBtn, qSp, mBtn);
+      row.append(info, ctrls);
+      list.appendChild(row);
+    });
+    document.getElementById('alrifai-cart-total').textContent = total > 0 ? 'المجموع النهائي: ' + total.toLocaleString('en-US') + ' ل.س' : '';
+  }
+
+  window.toggleAlrifaiCart = function() {
+    const m = document.getElementById('alrifai-cart-modal');
+    m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+  };
+
+  window.sendAlrifaiWhatsApp = function() {
+    if (alrifaiCart.length === 0) {
+      showAlrifaiAlert('السلة فارغة حالياً', 'يرجى اختيار منتج واحد على الأقل من المتجر أولاً', '🛒', 2600);
+      return;
+    }
+    const nIn = document.getElementById('cust-name'), aIn = document.getElementById('cust-address');
+    const name = nIn.value.trim(), address = aIn.value.trim(), notes = document.getElementById('cust-notes').value.trim();
+    if (!name || !address) {
+      (!name ? nIn : aIn).focus();
+      showAlrifaiAlert('يرجى التأكد من الاسم والعنوان', 'أدخل الاسم الكامل والعنوان بالتفصيل لإتمام طلبك بنجاح', '⚠️', 2800);
+      return;
+    }
+    let total = 0, msg = 'مرحباً الرفاعي أونلاين، أرغب بطلب السلة التالية 🛍️:\n\n*الاسم:* ' + name + '\n*العنوان:* ' + address + '\n';
+    if (notes) msg += '*ملاحظات:* ' + notes + '\n';
+    msg += '\n*المنتجات:*\n';
+    alrifaiCart.forEach((it, idx) => {
+      const sub = it.price * it.qty;
+      total += sub;
+      msg += (idx + 1) + '. ' + it.name + ' | العدد: ' + it.qty + ' | السعر: ' + sub.toLocaleString('en-US') + ' ل.س\n';
+    });
+    if (total > 0) msg += '\n*المجموع النهائي:* ' + total.toLocaleString('en-US') + ' ل.س';
+    const phone = (typeof whatsappNumber !== 'undefined') ? whatsappNumber : '963981701038';
+    window.open(['https:/', 'wa.me', ''].join('/') + phone + '?text=' + encodeURIComponent(msg), '_blank');
+  };
+
+  updateAlrifaiCartUI();
 })();
 </script>
+
+  
 
 
 
