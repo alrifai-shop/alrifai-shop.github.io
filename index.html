@@ -4106,6 +4106,31 @@ window.fastToggleStock = async function(id, status) {
   }, 400);
 })();
 </script>
+<style>
+  /* إخفاء أي أزرار مفضلة قديمة فوراً من المتصفح قبل أن تظهر أو ترمش */
+  .alrifai-pure-heart,
+  .alrifai-heart-pin,
+  .alrifai-fav-btn {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* تثبيت القلب الصافي الجديد بدون أي رمش أو خلفية */
+  .alrifai-clean-heart {
+    position: absolute !important;
+    top: 10px !important;
+    left: 10px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 90 !important;
+  }
+</style>
 
 </body>
 </html>
