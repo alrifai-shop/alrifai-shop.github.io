@@ -2339,6 +2339,55 @@ document.addEventListener('DOMContentLoaded', function() {
   window.saveProProduct = async function(id) {
     const newPrice = document.getElementById('edit-price-' + id).value;
     const newOldPrice = document.getElementById('edit-old-' + id).value;
+    if (!newPrice) { alert('يرجى إدخال السعر الحالي'); return; }
+    const client = window.supabase.createClient(SB_URL, SB_KEY);
+    const { error } = await client.from('products').update({
+      price: Number(newPrice),
+      old_price: newOldPrice ? Number(newOldPrice) : null
+    }).eq('id', id);
+    if (error) alert('خطأ أثناء الحفظ: ' + error.message);
+    else { alert('✅ تم التحديث بنجاح!'); location.reload(); }
+  };
+
+  window.toggleProStock = async function(id, currentStatus) {
+    const client = window.supabase.createClient(SB_URL, SB_KEY);
+    const { error } = await client.from('products').update({ in_stock: !currentStatus }).eq('id', id);
+    if (error) alert('خطأ: ' + error.message);
+    else location.reload();
+  };
+
+  const isAdminUrl = new URLSearchParams(window.location.search).get('admin') === '1';
+
+  setInterval(function() {
+    // 1. حذف صندوق بيانات الحجز المكرر من السلة نهائياً
+    document.querySelectorAll('.daraa-pickup-box, .daraa-delivery-box').forEach(el => el.remove());
+
+    // 2. تعديل نص حقل العنوان ليناسب الاستلام المباشر بدون توصيل
+    document.querySelectorAll('input[placeholder*="العنوان"]').forEach(inp => {
+      inp.placeholder = 'المنطقة في درعا / رقم الهاتف *';
+    });
+
+    // 3. ضبط زر القفل: مخفي في الرابط العام ومخفي عند فتح السلة
+    const lockBtn = document.querySelector('button[onclick="openLoginModal()"]');
+    const cartModal = document.getElementById('alrifai-cart-modal') || document.querySelector('[id*="cart"][style*="flex"], [id*="cart"][style*="block"]');
+    const isCartOpen = cartModal && cartModal.offsetParent !== null && cartModal.id !== 'alrifai-cart-items';
+
+    if (lockBtn) {
+      if (!isAdminUrl || isCartOpen) {
+        lockBtn.style.setProperty('display', 'none', 'important');
+      } else {
+        lockBtn.style.setProperty('top', 'auto', 'important');
+        lockBtn.style.setProperty('bottom', '18px', 'important');
+        lockBtn.style.setProperty('left', '18px', 'important');
+        lockBtn.style.setProperty('z-index', '900', 'important');
+        lockBtn.style.setProperty('display', 'flex', 'important');
+      }
+    }
+  }, 300);
+
+  if (isAdminUrl) setTimeout(loadProAdminControls, 1500);
+})();
+</script>
 
 </body>
 </html>
