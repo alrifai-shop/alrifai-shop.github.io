@@ -239,3 +239,18 @@
       if (!confirm('حذف المنتج نهائياً؟')) return;
       try {
 
+                var res = await fetch(API_URL + '?id=eq.' + id, {
+          method: 'DELETE',
+          headers: getHeaders()
+        });
+        if (!res.ok) throw new Error('تأكد من رمز الإدارة');
+        loadProducts();
+      } catch (e) {
+        alert('❌ خطأ: ' + e.message);
+      }
+    };
+  </script>
+</body>
+</html>
+
+
