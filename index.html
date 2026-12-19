@@ -1413,6 +1413,56 @@ startStore();
   setInterval(removeBottomDuplicates, 500);
 })();
 </script>
+<style>
+  /* 1. نقل زر السلة الدائري إلى الزاوية السفلية اليمنى لعدم تغطية النصوص */
+  #alrifai-cart-btn {
+    left: auto !important;
+    right: 20px !important;
+    bottom: 20px !important;
+    transform: none !important;
+  }
+  #alrifai-cart-btn:hover,
+  #alrifai-cart-btn:active {
+    transform: scale(1.07) !important;
+  }
+
+  /* 2. تنسيق زر التثبيت بعد نقله للأسفل */
+  #alrifai-install-wrap {
+    margin: 15px auto 5px !important;
+    padding: 0 !important;
+  }
+</style>
+
+<script>
+(function(){
+  // 1. نقل زر "تثبيت تطبيق الرفاعي أونلاين" من الأعلى إلى داخل البطاقة الختامية في الأسفل
+  const installWrap = document.getElementById('alrifai-install-wrap');
+  const proFooter = document.getElementById('alrifai-pro-footer');
+  const footerCopy = proFooter ? proFooter.querySelector('.footer-copy') : null;
+
+  if (installWrap && proFooter) {
+    if (footerCopy) {
+      proFooter.insertBefore(installWrap, footerCopy);
+    } else {
+      proFooter.appendChild(installWrap);
+    }
+  }
+
+  // 2. إخفاء تكرار أرقام التواصل والتذييل الأصلي البسيط من أسفل الصفحة
+  function hideOldFooterDuplicates() {
+    document.querySelectorAll('footer, div').forEach(el => {
+      if (el.id === 'alrifai-pro-footer' || el.closest('#alrifai-pro-footer')) return;
+      if (el.id === 'alrifai-moving-bar' || el.closest('#alrifai-moving-bar')) return;
+      const txt = (el.textContent || '').trim();
+      if ((txt.includes('الرفاعي أونلاين — درعا') || txt.includes('للتواصل مع إدارة الموقع')) && el.innerHTML.length < 700) {
+        el.style.display = 'none';
+      }
+    });
+  }
+  hideOldFooterDuplicates();
+  setTimeout(hideOldFooterDuplicates, 800);
+})();
+</script>
 
     
 </body>
