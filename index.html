@@ -2388,6 +2388,25 @@ document.addEventListener('DOMContentLoaded', function() {
   if (isAdminUrl) setTimeout(loadProAdminControls, 1500);
 })();
 </script>
+<script>
+setInterval(function() {
+  var isAdm = window.location.search.indexOf('admin=1') !== -1;
+  document.querySelectorAll('.daraa-pickup-box, .daraa-delivery-box').forEach(function(el) { el.remove(); });
+  document.querySelectorAll('input[placeholder*="العنوان"]').forEach(function(inp) { inp.placeholder = 'المنطقة في درعا / رقم الهاتف *'; });
+  var lock = document.querySelector('button[onclick="openLoginModal()"]');
+  if (lock) {
+    if (!isAdm) {
+      lock.style.setProperty('display', 'none', 'important');
+    } else {
+      lock.style.setProperty('top', 'auto', 'important');
+      lock.style.setProperty('bottom', '18px', 'important');
+      lock.style.setProperty('left', '18px', 'important');
+      lock.style.setProperty('z-index', '999', 'important');
+      lock.style.setProperty('display', 'flex', 'important');
+    }
+  }
+}, 250);
+</script>
 
 </body>
 </html>
