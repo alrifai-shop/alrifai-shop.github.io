@@ -2616,6 +2616,38 @@ window.addEventListener('load', function() {
   }, 300);
 });
 </script>
+<script>
+setInterval(function() {
+  var oldBtn = document.getElementById('doLoginBtn');
+  if (oldBtn && !oldBtn.dataset.cleanReplaced) {
+    var newBtn = oldBtn.cloneNode(true);
+    newBtn.dataset.cleanReplaced = '1';
+    newBtn.removeAttribute('onclick');
+    oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+
+    newBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
+      var pass = document.getElementById('loginPassword').value || '';
+
+      if (email === 'abodmonamdalrfae57@gmail.com' && pass.length >= 4) {
+        sessionStorage.setItem('alrifai_pass', pass);
+        document.getElementById('adminLoginModal').style.display = 'none';
+        var panel = document.getElementById('adminPanel');
+        if (panel) {
+          panel.style.setProperty('display', 'block', 'important');
+          panel.classList.add('open');
+          panel.scrollIntoView({ behavior: 'smooth' });
+        }
+        if (typeof buildProAdminBox === 'function') buildProAdminBox();
+      } else {
+        alert('تأكد من كتابة بريدك الإلكتروني وكلمة السر بشكل صحيح');
+      }
+    });
+  }
+}, 300);
+</script>
 
 </body>
 </html>
