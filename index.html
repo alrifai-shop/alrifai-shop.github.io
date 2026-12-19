@@ -676,6 +676,77 @@ startStore();
     toastTimer = setTimeout(() => { toast.classList.remove('show'); }, duration || 2200);
   }
 
+<style>
+  #alrifai-moving-bar {
+    width: 100%;
+    background: linear-gradient(90deg, #080808 0%, #1e190c 50%, #080808 100%);
+    border-bottom: 2px solid #d4af37;
+    color: #f5d77f;
+    padding: 11px 0;
+    overflow: hidden;
+    position: relative;
+    z-index: 9999;
+    box-shadow: 0 5px 18px rgba(212, 175, 55, 0.3);
+    direction: ltr;
+  }
+  .alrifai-moving-track {
+    display: flex;
+    width: max-content;
+    animation: alrifaiMarqueeSmooth 18s linear infinite;
+  }
+  #alrifai-moving-bar:hover .alrifai-moving-track,
+  #alrifai-moving-bar:active .alrifai-moving-track {
+    animation-play-state: paused;
+  }
+  .alrifai-moving-text {
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 0 35px;
+    direction: rtl;
+    letter-spacing: 0.3px;
+  }
+  @keyframes alrifaiMarqueeSmooth {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0%); }
+  }
+</style>
+
+<script>
+(function() {
+  // 1. إضافة الشريط الترحيبي المتحرك في أعلى الصفحة تماماً
+  ['alrifai-top-bar', 'alrifai-welcome-banner', 'alrifai-moving-bar'].forEach(id => {
+    const oldEl = document.getElementById(id);
+    if (oldEl) oldEl.remove();
+  });
+
+  const msg = '✦ &nbsp; مرحباً بكم في الرفاعي أونلاين &nbsp; • &nbsp; نسعى لتقديم أفضل المنتجات بأفضل الأسعار &nbsp; • &nbsp; للتواصل مع الإدارة: عبد اللطيف الرفاعي 0981701038 &nbsp; ✦';
+  const bar = document.createElement('div');
+  bar.id = 'alrifai-moving-bar';
+  bar.innerHTML = '<div class="alrifai-moving-track"><div class="alrifai-moving-text">' + msg + '</div><div class="alrifai-moving-text">' + msg + '</div></div>';
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  // 2. إخفاء قفل الإدارة عن الزوار وفتحه عبر الرابط السري فقط
+  const SECRET_KEY = 'alrifai99';
+  const isSecretAdmin = new URLSearchParams(window.location.search).get('admin') === SECRET_KEY;
+
+  function hideOrShowAdminLock() {
+    document.querySelectorAll('button, a, div, span').forEach(el => {
+      if (el.closest('#alrifai-moving-bar')) return;
+      if (el.children.length === 0) {
+        const t = (el.textContent || '').trim();
+        if (t === '🔒' || t === '🔓' || t.includes('الإدارة') || t.includes('لوحة التحكم') || t.includes('قفل')) {
+          el.style.display = isSecretAdmin ? 'inline-block' : 'none';
+        }
+      }
+    });
+  }
+
+  hideOrShowAdminLock();
+  setTimeout(hideOrShowAdminLock, 800);
+  setTimeout(hideOrShowAdminLock, 2000);
+})();
+</script>
 
 
 
