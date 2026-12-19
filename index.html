@@ -4014,6 +4014,98 @@ window.fastToggleStock = async function(id, status) {
     z-index: 60 !important;
   }
 </style>
+<!-- استبدال زر القلب بأيقونة صافية 100% مطابقة لأيقونة واتساب -->
+<style>
+  .alrifai-pure-heart {
+    display: none !important;
+  }
+  .alrifai-clean-heart {
+    position: absolute !important;
+    top: 10px !important;
+    left: 10px !important;
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 2px !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    z-index: 65 !important;
+    transition: transform 0.2s ease !important;
+  }
+  .alrifai-clean-heart:active {
+    transform: scale(0.85) !important;
+  }
+</style>
+
+<script>
+(function() {
+  function getFavs() {
+    try {
+      return JSON.parse(localStorage.getItem('alrifai_favorites') || localStorage.getItem('favorites') || '[]').map(String);
+    } catch (e) { return []; }
+  }
+
+  function saveFavs(list) {
+    localStorage.setItem('alrifai_favorites', JSON.stringify(list));
+    localStorage.setItem('favorites', JSON.stringify(list));
+    var countEl = document.getElementById('favCount');
+    if (countEl) countEl.textContent = list.length;
+  }
+
+  function drawHeart(isFav) {
+    return isFav
+      ? '<svg width="21" height="21" viewBox="0 0 24 24" fill="#ef4444" stroke="#ef4444" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
+      : '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+  }
+
+  setInterval(function() {
+    if (typeof allProducts === 'undefined' || !allProducts.length) return;
+    var favs = getFavs();
+
+    allProducts.forEach(function(p) {
+      var idStr = String(p.id);
+      var qtyEl = document.getElementById('qty-' + idStr);
+      if (!qtyEl) return;
+
+      var card = qtyEl.closest('#productsGrid > div') || qtyEl.parentElement.parentElement;
+      if (!card) return;
+
+      card.style.setProperty('position', 'relative', 'important');
+      card.querySelectorAll('.alrifai-pure-heart').forEach(function(el) { el.remove(); });
+
+      if (!card.querySelector('.alrifai-clean-heart')) {
+        var heartSpan = document.createElement('span');
+        heartSpan.className = 'alrifai-clean-heart';
+        heartSpan.title = 'المفضلة';
+        heartSpan.innerHTML = drawHeart(favs.indexOf(idStr) !== -1);
+
+        heartSpan.onclick = function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (typeof toggleFavorite === 'function') toggleFavorite(p.id);
+
+          var current = getFavs();
+          var idx = current.indexOf(idStr);
+          if (idx === -1) {
+            current.push(idStr);
+            heartSpan.innerHTML = drawHeart(true);
+          } else {
+            current.splice(idx, 1);
+            heartSpan.innerHTML = drawHeart(false);
+          }
+          saveFavs(current);
+        };
+
+        card.appendChild(heartSpan);
+      }
+    });
+  }, 400);
+})();
+</script>
 
 </body>
 </html>
