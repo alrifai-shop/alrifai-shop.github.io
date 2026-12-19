@@ -2733,6 +2733,66 @@ document.addEventListener('click', function(e) {
   }
 })();
 </script>
+<script>
+(function() {
+  var SB_URL = 'https://supabase.co';
+  var SB_KEY = 'sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2';
+
+  // 1. إظهار زر "دخول" الذهبي بجانب زر "إلغاء"
+  var cancelBtn = document.querySelector('#adminLoginModal button[onclick="closeLoginModal()"]');
+  if (cancelBtn) {
+    var existingBtn = document.getElementById('doLoginBtn');
+    if (existingBtn) existingBtn.remove();
+
+    var btn = document.createElement('button');
+    btn.id = 'doLoginBtn';
+    btn.type = 'button';
+    btn.textContent = 'دخول';
+    btn.style.cssText = 'flex:1; padding:10px; border-radius:8px; border:none; background:#d4af37; color:#000; font-weight:bold; cursor:pointer; font-size:15px;';
+    cancelBtn.parentElement.insertBefore(btn, cancelBtn);
+
+    // 2. التحقق الآمن عبر خادم Supabase Auth دون حفظ البيانات في الكود
+    btn.addEventListener('click', async function(e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      var email = (document.getElementById('loginEmail').value || '').trim();
+      var pass = (document.getElementById('loginPassword').value || '').trim();
+
+      if (!email || !pass) {
+        alert('يرجى إدخال البريد الإلكتروني وكلمة السر');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'جاري التحقق...';
+
+      try {
+        var client = window.supabase.createClient(SB_URL, SB_KEY);
+        var res = await client.auth.signInWithPassword({ email: email, password: pass });
+
+        if (res.error) {
+          alert('❌ تعذر الدخول: تأكد من البريد الإلكتروني وكلمة السر المسجلة في Supabase\n' + res.error.message);
+        } else {
+          document.getElementById('adminLoginModal').style.display = 'none';
+          var panel = document.getElementById('adminPanel');
+          if (panel) {
+            panel.style.setProperty('display', 'block', 'important');
+            panel.classList.add('open');
+            panel.scrollIntoView({ behavior: 'smooth' });
+          }
+          if (typeof buildProAdminBox === 'function') buildProAdminBox();
+        }
+      } catch (err) {
+        alert('حدث خطأ في الاتصال بالخادم، تأكد من جودة الإنترنت وحاول مجدداً.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'دخول';
+      }
+    }, true);
+  }
+})();
+</script>
 
 </body>
 </html>
