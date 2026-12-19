@@ -563,27 +563,72 @@ if ('serviceWorker' in navigator) {
 startStore();
 </script>
 <style>
-  #alrifai-search-wrap { max-width: 600px; margin: 15px auto 25px; padding: 0 15px; }
-  #alrifai-search { width: 100%; padding: 12px 20px; border-radius: 30px; border: 1.5px solid #d4af37; background: #141414; color: #fff; font-size: 15px; outline: none; box-shadow: 0 4px 12px rgba(212,175,55,0.15); box-sizing: border-box; text-align: right; }
-  #alrifai-cart-btn { position: fixed; bottom: 22px; left: 22px; background: linear-gradient(135deg, #d4af37, #aa7c11); color: #000; padding: 14px 20px; border-radius: 50px; font-weight: bold; font-size: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.6); cursor: pointer; z-index: 9998; display: flex; align-items: center; gap: 8px; border: 2px solid #fff; }
-  #alrifai-cart-count { background: #000; color: #d4af37; padding: 2px 8px; border-radius: 50%; font-size: 14px; }
+  #alrifai-bg-decor { position: fixed; top: 0; left: 0; width: 100%; height: 300px; pointer-events: none; z-index: 0; overflow: hidden; }
+  .decor-icon { position: absolute; color: rgba(212, 175, 55, 0.14); filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.25)); animation: floatGold 6s ease-in-out infinite; user-select: none; }
+  .decor-1 { top: 20px; right: 6%; font-size: 44px; --r: -12deg; animation-delay: 0s; }
+  .decor-2 { top: 20px; left: 6%; font-size: 44px; --r: 12deg; animation-delay: 1.5s; }
+  .decor-3 { top: 110px; right: 4%; font-size: 30px; --r: 10deg; animation-delay: 2.5s; }
+  .decor-4 { top: 110px; left: 4%; font-size: 30px; --r: -10deg; animation-delay: 3.5s; }
+  .decor-5 { top: 55px; right: 20%; font-size: 22px; --r: 0deg; opacity: 0.6; animation-delay: 1s; }
+  .decor-6 { top: 55px; left: 20%; font-size: 22px; --r: 0deg; opacity: 0.6; animation-delay: 2s; }
+  @keyframes floatGold { 0%, 100% { transform: translateY(0px) rotate(var(--r, 0deg)); } 50% { transform: translateY(-7px) rotate(var(--r, 0deg)); } }
+
+  #alrifai-search-wrap { max-width: 600px; margin: 15px auto 25px; padding: 0 15px; position: relative; z-index: 2; }
+  #alrifai-search { width: 100%; padding: 12px 20px; border-radius: 30px; border: 1.5px solid #d4af37; background: rgba(20, 20, 20, 0.92); color: #fff; font-size: 15px; outline: none; box-shadow: 0 4px 15px rgba(212,175,55,0.18); box-sizing: border-box; text-align: right; }
+
+  .alrifai-round-qty-btn { width: 32px !important; height: 32px !important; min-width: 32px !important; border-radius: 50% !important; background: linear-gradient(145deg, #242014, #141414) !important; color: #f5d77f !important; border: 1.5px solid #d4af37 !important; font-size: 18px !important; font-weight: bold !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; padding: 0 !important; line-height: 1 !important; cursor: pointer !important; box-shadow: 0 3px 10px rgba(212, 175, 55, 0.25) !important; transition: all 0.2s ease !important; }
+  .alrifai-round-qty-btn:hover, .alrifai-round-qty-btn:active { background: linear-gradient(135deg, #d4af37, #b5891c) !important; color: #000 !important; transform: scale(1.1) !important; }
+
+  #alrifai-cart-btn { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #1f1a0d 0%, #0d0d0d 100%); color: #f5d77f; padding: 13px 28px; border-radius: 50px; font-weight: bold; font-size: 16px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.85), 0 0 18px rgba(212, 175, 55, 0.4); cursor: pointer; z-index: 9998; display: flex; align-items: center; justify-content: center; gap: 10px; border: 2px solid #d4af37; white-space: nowrap; transition: all 0.25s ease; }
+  #alrifai-cart-btn:hover { transform: translateX(-50%) scale(1.04); box-shadow: 0 10px 30px rgba(212, 175, 55, 0.55); }
+  #alrifai-cart-count { background: linear-gradient(135deg, #d4af37, #b5891c); color: #000; padding: 2px 10px; border-radius: 20px; font-size: 14px; font-weight: 800; }
+
+  .alrifai-add-btn-style { background: linear-gradient(135deg, #d4af37 0%, #b5891c 100%) !important; color: #000 !important; font-weight: bold !important; border: none !important; border-radius: 12px !important; box-shadow: 0 4px 12px rgba(212, 175, 55, 0.28) !important; }
+
+  #alrifai-toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.85); background: radial-gradient(circle at top, #1f1b10 0%, #080808 100%); border: 2px solid #d4af37; border-radius: 22px; padding: 26px 34px; text-align: center; z-index: 10000; box-shadow: 0 15px 45px rgba(0, 0, 0, 0.95), 0 0 25px rgba(212, 175, 55, 0.45); opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); overflow: hidden; min-width: 270px; direction: rtl; }
+  #alrifai-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .toast-bg-baskets { position: absolute; inset: 0; pointer-events: none; opacity: 0.14; font-size: 24px; display: flex; flex-wrap: wrap; justify-content: space-around; align-items: center; padding: 8px; gap: 14px; }
+  .toast-check { width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 50%; background: linear-gradient(135deg, #d4af37, #b5891c); color: #000; font-size: 26px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(212, 175, 55, 0.5); position: relative; z-index: 1; }
+  .toast-title { font-size: 21px; font-weight: 800; color: #ffffff; margin-bottom: 8px; letter-spacing: 0.3px; position: relative; z-index: 1; }
+  .toast-brand { font-size: 15px; font-weight: bold; color: #f5d77f; background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.4); padding: 5px 18px; border-radius: 20px; display: inline-block; position: relative; z-index: 1; }
+
   #alrifai-cart-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; padding: 15px; }
-  .cart-box { background: #181818; border: 1.5px solid #d4af37; border-radius: 16px; width: 100%; max-width: 450px; max-height: 85vh; overflow-y: auto; padding: 20px; color: #fff; direction: rtl; }
+  .cart-box { background: #181818; border: 1.5px solid #d4af37; border-radius: 18px; width: 100%; max-width: 450px; max-height: 85vh; overflow-y: auto; padding: 20px; color: #fff; direction: rtl; box-shadow: 0 10px 40px rgba(0,0,0,0.9); }
   .cart-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 15px; }
-  .cart-item { display: flex; justify-content: space-between; align-items: center; background: #222; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
-  .cart-qty button { background: #d4af37; color: #000; border: none; width: 26px; height: 26px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-  .cart-input { width: 100%; padding: 10px; margin-top: 8px; border-radius: 8px; border: 1px solid #444; background: #111; color: #fff; box-sizing: border-box; }
-  .btn-whatsapp-order { width: 100%; background: #25D366; color: #fff; border: none; padding: 13px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; background: #222; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #2e2e2e; }
+  .cart-qty { display: flex; align-items: center; gap: 6px; }
+  .cart-input { width: 100%; padding: 11px; margin-top: 8px; border-radius: 10px; border: 1px solid #444; background: #111; color: #fff; box-sizing: border-box; }
+  .btn-whatsapp-order { width: 100%; background: #25D366; color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3); }
 </style>
 
+<div id="alrifai-bg-decor" aria-hidden="true">
+  <span class="decor-icon decor-1">🛍️</span>
+  <span class="decor-icon decor-2">🛒</span>
+  <span class="decor-icon decor-3">🛍️</span>
+  <span class="decor-icon decor-4">🛒</span>
+  <span class="decor-icon decor-5">✨</span>
+  <span class="decor-icon decor-6">✨</span>
+</div>
+
+<div id="alrifai-toast" role="status">
+  <div class="toast-bg-baskets">
+    <span>🛍️</span><span>🛒</span><span>🛍️</span><span>🛒</span>
+    <span>🛒</span><span>🛍️</span><span>🛒</span><span>🛍️</span>
+  </div>
+  <div class="toast-check">✓</div>
+  <div class="toast-title">تمت الإضافة بنجاح</div>
+  <div class="toast-brand">✦ الرفاعي أونلاين ✦</div>
+</div>
+
 <div id="alrifai-cart-btn" onclick="toggleAlrifaiCart()">
-  🛒 السلة <span id="alrifai-cart-count">0</span>
+  <span>🛍️ سلة المشتريات</span>
+  <span id="alrifai-cart-count">0</span>
 </div>
 
 <div id="alrifai-cart-modal">
   <div class="cart-box">
     <div class="cart-header">
-      <h3 style="margin:0; color:#d4af37;">🛒 سلة مشترياتك</h3>
+      <h3 style="margin:0; color:#d4af37;">🛍️ سلة مشترياتك</h3>
       <button onclick="toggleAlrifaiCart()" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">✕</button>
     </div>
     <div id="alrifai-cart-items"></div>
@@ -598,6 +643,15 @@ startStore();
 <script>
 (function() {
   let alrifaiCart = JSON.parse(localStorage.getItem('alrifai_cart') || '[]');
+  let toastTimer = null;
+
+  function showAlrifaiToast() {
+    const toast = document.getElementById('alrifai-toast');
+    if (!toast) return;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.classList.remove('show'); }, 2000);
+  }
 
   const catBar = document.getElementById('categoriesBar');
   if (catBar && !document.getElementById('alrifai-search-wrap')) {
@@ -605,18 +659,32 @@ startStore();
     searchDiv.id = 'alrifai-search-wrap';
     searchDiv.innerHTML = '<input type="text" id="alrifai-search" placeholder="🔍 ابحث عن منتج في الرفاعي أونلاين...">';
     catBar.parentNode.insertBefore(searchDiv, catBar);
-
     document.getElementById('alrifai-search').addEventListener('input', function(e) {
       const term = e.target.value.trim().toLowerCase();
       if (typeof allProducts !== 'undefined' && typeof renderProducts === 'function') {
-        const filtered = allProducts.filter(p => 
-          (p.name && p.name.toLowerCase().includes(term)) || 
-          (p.description && p.description.toLowerCase().includes(term))
-        );
+        const filtered = allProducts.filter(p => (p.name && p.name.toLowerCase().includes(term)) || (p.description && p.description.toLowerCase().includes(term)));
         renderProducts(filtered);
       }
     });
   }
+
+  function enhanceProductButtons() {
+    document.querySelectorAll('button').forEach(btn => {
+      if (btn.id === 'alrifai-cart-btn' || btn.closest('#alrifai-cart-modal')) return;
+      const txt = (btn.textContent || '').trim();
+      if (txt.includes('واتساب') || txt.includes('اطلب')) {
+        btn.innerHTML = '🛒 إضافة إلى السلة';
+        btn.classList.add('alrifai-add-btn-style');
+      }
+      if (txt === '+' || txt === '-' || txt === '−') {
+        btn.classList.add('alrifai-round-qty-btn');
+      }
+    });
+  }
+
+  const btnObserver = new MutationObserver(enhanceProductButtons);
+  btnObserver.observe(document.body, { childList: true, subtree: true });
+  enhanceProductButtons();
 
   const originalOrderProduct = window.orderProduct;
   window.orderProduct = function(id) {
@@ -625,13 +693,11 @@ startStore();
       if (p) {
         const qty = (typeof quantities !== 'undefined' && quantities[id]) ? quantities[id] : 1;
         const price = Number(String(p.price ?? 0).replace(/[^0-9.]/g, '')) || 0;
-        
         const existing = alrifaiCart.find(item => String(item.id) === String(id));
         if (existing) existing.qty += qty;
         else alrifaiCart.push({ id: p.id, name: p.name, price: price, qty: qty });
-        
         saveAlrifaiCart();
-        alert('✅ تم إضافة "' + p.name + '" (العدد: ' + qty + ') إلى السلة!');
+        showAlrifaiToast();
         return;
       }
     }
@@ -654,17 +720,54 @@ startStore();
     document.getElementById('alrifai-cart-count').textContent = count;
     const list = document.getElementById('alrifai-cart-items');
     let total = 0;
+    list.innerHTML = '';
 
     if (alrifaiCart.length === 0) {
-      list.innerHTML = '<p style="text-align:center; color:#888;">السلة فارغة حالياً.. اختر الكمية واضغط زر الطلب تحت أي منتج لإضافته هنا</p>';
+      const emptyMsg = document.createElement('p');
+      emptyMsg.style.cssText = 'text-align:center; color:#888;';
+      emptyMsg.textContent = 'السلة فارغة حالياً.. اضغط "إضافة إلى السلة" تحت أي منتج لجمعه هنا';
+      list.appendChild(emptyMsg);
       document.getElementById('alrifai-cart-total').textContent = '';
       return;
     }
 
-    list.innerHTML = alrifaiCart.map((item, i) => {
+    alrifaiCart.forEach((item, i) => {
       total += item.price * item.qty;
-      return `<div class="cart-item"><div><div style="font-weight:bold;">${item.name}</div><div style="font-size:13px; color:#d4af37;">${item.price.toLocaleString('en-US')} ل.س × ${item.qty}</div></div><div class="cart-qty"><button onclick="changeAlrifaiCartQty(${i}, 1)">+</button><span style="margin:0 8px;">${item.qty}</span><button onclick="changeAlrifaiCartQty(${i}, -1)">-</button></div></div>`;
-    }).join('');
+      const row = document.createElement('div');
+      row.className = 'cart-item';
+      const info = document.createElement('div');
+      const title = document.createElement('div');
+      title.style.fontWeight = 'bold';
+      title.textContent = item.name;
+      const sub = document.createElement('div');
+      sub.style.cssText = 'font-size:13px; color:#d4af37;';
+      sub.textContent = item.price.toLocaleString('en-US') + ' ل.س × ' + item.qty;
+      info.appendChild(title);
+      info.appendChild(sub);
+
+      const controls = document.createElement('div');
+      controls.className = 'cart-qty';
+      const plusBtn = document.createElement('button');
+      plusBtn.className = 'alrifai-round-qty-btn';
+      plusBtn.textContent = '+';
+      plusBtn.onclick = () => changeAlrifaiCartQty(i, 1);
+
+      const qtySpan = document.createElement('span');
+      qtySpan.style.cssText = 'margin:0 8px; font-weight:bold;';
+      qtySpan.textContent = item.qty;
+
+      const minusBtn = document.createElement('button');
+      minusBtn.className = 'alrifai-round-qty-btn';
+      minusBtn.textContent = '-';
+      minusBtn.onclick = () => changeAlrifaiCartQty(i, -1);
+
+      controls.appendChild(plusBtn);
+      controls.appendChild(qtySpan);
+      controls.appendChild(minusBtn);
+      row.appendChild(info);
+      row.appendChild(controls);
+      list.appendChild(row);
+    });
 
     document.getElementById('alrifai-cart-total').textContent = total > 0 ? 'المجموع النهائي: ' + total.toLocaleString('en-US') + ' ل.س' : '';
   }
@@ -700,6 +803,7 @@ startStore();
   updateAlrifaiCartUI();
 })();
 </script>
+
 
 
     
