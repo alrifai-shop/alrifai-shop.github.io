@@ -2888,6 +2888,55 @@ window.addEventListener('DOMContentLoaded', function() {
   }, true);
 });
 </script>
+<script>
+window.addEventListener('click', async function(e) {
+  if (e.target && e.target.id === 'doLoginBtn') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    var email = (document.getElementById('loginEmail').value || '').trim();
+    var pass = (document.getElementById('loginPassword').value || '').trim();
+
+    if (!email || !pass) {
+      alert('يرجى إدخال البريد الإلكتروني وكلمة السر');
+      return;
+    }
+
+    var btn = e.target;
+    btn.disabled = true;
+    btn.textContent = 'جاري التحقق...';
+
+    try {
+      var url = (typeof SUPABASE_URL !== 'undefined') ? SUPABASE_URL : ('https://' + 'wedaxsdzbknwkobneyot' + '.supabase.co');
+      var key = (typeof SUPABASE_KEY !== 'undefined') ? SUPABASE_KEY : 'sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2';
+      var client = window.supabase.createClient(url, key);
+
+      var res = await client.auth.signInWithPassword({
+        email: email,
+        password: pass
+      });
+
+      if (res.error) {
+        alert('❌ تأكد من البريد أو كلمة السر:\n' + res.error.message);
+      } else {
+        document.getElementById('adminLoginModal').style.display = 'none';
+        var panel = document.getElementById('adminPanel');
+        if (panel) {
+          panel.style.setProperty('display', 'block', 'important');
+          panel.classList.add('open');
+          panel.scrollIntoView({ behavior: 'smooth' });
+        }
+        if (typeof buildProAdminBox === 'function') buildProAdminBox();
+      }
+    } catch (err) {
+      alert('تعذر الاتصال بالخادم: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'دخول';
+    }
+  }
+}, true);
+</script>
 
 </body>
 </html>
