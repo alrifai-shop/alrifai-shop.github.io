@@ -1464,7 +1464,100 @@ startStore();
 })();
 </script>
 
-    
+    <style>
+  /* 1. زر الصعود السريع للأعلى */
+  #alrifai-back-top {
+    position: fixed;
+    bottom: 24px;
+    left: 20px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #242014, #0c0c0c);
+    color: #f5d77f;
+    border: 1.5px solid #d4af37;
+    font-size: 20px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 9996;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.85), 0 0 12px rgba(212,175,55,0.3);
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s ease;
+  }
+  #alrifai-back-top.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #alrifai-back-top:hover {
+    background: linear-gradient(135deg, #d4af37, #b5891c);
+    color: #000;
+    transform: translateY(-3px);
+  }
+
+  /* 2. تناسق البطاقات وإطارها الملكي دون تغيير الصور */
+  #productsGrid > div,
+  .product-card,
+  .card {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    border: 1.5px solid rgba(212, 175, 55, 0.38) !important;
+    border-radius: 18px !important;
+    background: linear-gradient(180deg, #16140e 0%, #0b0b0b 100%) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+  }
+
+  /* 3. زر تفريغ السلة داخل نافذة المشتريات */
+  #alrifai-clear-cart-btn {
+    background: rgba(255, 70, 70, 0.12);
+    color: #ff8a8a;
+    border: 1px solid rgba(255, 70, 70, 0.4);
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 12px;
+    display: inline-block;
+  }
+</style>
+
+<button id="alrifai-back-top" type="button" title="العودة للأعلى" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+(function(){
+  // 1. إظهار زر الصعود للأعلى عند التمرير لأسفل
+  const topBtn = document.getElementById('alrifai-back-top');
+  window.addEventListener('scroll', function(){
+    if (!topBtn) return;
+    if (window.scrollY > 350) topBtn.classList.add('visible');
+    else topBtn.classList.remove('visible');
+  });
+
+  // 2. إضافة زر "تفريغ السلة" داخل نافذة السلة
+  const cartItemsBox = document.getElementById('alrifai-cart-items');
+  if (cartItemsBox && !document.getElementById('alrifai-clear-cart-btn')) {
+    const clearWrap = document.createElement('div');
+    clearWrap.style.textAlign = 'left';
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.id = 'alrifai-clear-cart-btn';
+    clearBtn.textContent = '🗑️ تفريغ السلة';
+    clearBtn.onclick = function(){
+      localStorage.removeItem('alrifai_cart');
+      location.reload();
+    };
+    clearWrap.appendChild(clearBtn);
+    cartItemsBox.parentNode.insertBefore(clearWrap, cartItemsBox);
+  }
+})();
+</script>
+
 </body>
 </html>
 
