@@ -1557,6 +1557,168 @@ startStore();
   }
 })();
 </script>
+<!-- بداية كود تطوير لوحة الإدارة (إضافة مستقلة دون حذف أي كود سابق) -->
+<script>
+(function() {
+  // 1. إضافة حقل "السعر قبل الخصم" إلى نموذج إضافة المنتج تلقائياً
+  const priceInput = document.getElementById('pPrice');
+  if (priceInput && !document.getElementById('pOldPrice')) {
+    const oldPriceGroup = document.createElement('div');
+    oldPriceGroup.className = 'form-group';
+    oldPriceGroup.innerHTML = `
+      <label>السعر قبل الخصم (اختياري - يظهر مشطوباً)</label>
+      <input id="pOldPrice" type="number" step="any" class="form-control" placeholder="اتركه فارغاً إذا لا يوجد خصم">
+    `;
+    priceInput.parentElement.insertAdjacentElement('afterend', oldPriceGroup);
+  }
+
+  // 2. إضافة قسم إدارة التعديل والتوفر والخصومات داخل لوحة الإدارة
+  const adminPanel = document.getElementById('adminPanel');
+  if (adminPanel && !document.getElementById('alrifai-pro-admin-box')) {
+    const proBox = document.createElement('div');
+    proBox.id = 'alrifai-pro-admin-box';
+    proBox.style.cssText = 'margin-top:20px; padding:14px; background:#1c1910; border:1px solid #d4af37; border-radius:12px;';
+    proBox.innerHTML = `
+      <h3 style="color:#d4af37; margin:0 0 10px; font-size:16px;">⚡ إدارة سريعة (تعديل الأسعار، الخصومات، والتوفر)</h3>
+      <p style="color:#aaa; font-size:12px; margin:0 0 12px;">اختر أي منتج لتعديل سعره، إضافة سعر قبل الخصم، أو تغيير حالته (متوفر / نفدت الكمية):</p>
+      <div id="alrifai-pro-list" style="display:flex; flex-direction:column; gap:10px;">جاري تحميل قائمة الإدارة السريعة...</div>
+    `;
+    const closeBtn = adminPanel.querySelector('button[onclick*="lockAdmin"]');
+    if (closeBtn) {
+      adminPanel.insertBefore(proBox, closeBtn);
+    } else {
+      adminPanel.appendChild(proBox);
+    }
+  }
+
+  // 3. دالة جلب المنتجات وعرض أزرار التعديل والتوفر والخصم
+  async function loadProAdminControls() {
+    const listBox = document.getElementById('alrifai-pro-list');
+    if (!listBox || typeof db === 'undefined' || !db) return;
+
+    const { data, error } = await db.from('products').select('*').order('id', { ascending: false });
+    if (error || !data) {
+      listBox.innerHTML = '<span style="color:#ff8585; font-size:12px;">تعذر تحميل القائمة السريعة.</span>';
+      return;
+    }
+
+    listBox.innerHTML = '';
+    data.forEach(p => {
+      const inStock = p.in_stock !== false;
+      const item = document.createElement('div');
+      item.style.cssText = 'background:#111; border:1px solid #333; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px;';
+      item.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong style="color:#fff; font-size:14px;">${escapeHTML(p.name)}</strong>
+          <span style="font-size:12px; padding:2px 8px; border-radius:6px; background:${inStock ? '#143d22' : '#4a1515'}; color:${inStock ? '#4ade80' : '#f87171'};">
+            ${inStock ? '✅ متوفر' : '❌ نفدت الكمية'}
+          </span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label style="font-size:11px; color:#aaa; display:block;">السعر الحالي:</label>
+            <input type="number" id="edit-price-${p.id}" value="${p.price || ''}" class="form-control" style="padding:7px; font-size:13px;">
+          </div>
+          <div>
+            <label style="font-size:11px; color:#aaa; display:block;">السعر قبل الخصم:</label>
+            <input type="number" id="edit-old-${p.id}" value="${p.old_price || ''}" placeholder="اختياري" class="form-control" style="padding:7px; font-size:13px;">
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <button type="button" onclick="window.saveProProduct(${p.id})" style="flex:1; background:#d4af37; color:#000; border:none; border-radius:8px; padding:8px; font-weight:bold; font-size:12px; cursor:pointer;">💾 حفظ التعديل</button>
+          <button type="button" onclick="window.toggleProStock(${p.id}, ${inStock})" style="flex:1; background:${inStock ? '#374151' : '#166534'}; color:#fff; border:none; border-radius:8px; padding:8px; font-weight:bold; font-size:12px; cursor:pointer;">
+            ${inStock ? '🚫 تعيين كـ نفدت الكمية' : '✅ إعادة كـ متوفر'}
+          </button>
+        </div>
+      `;
+      listBox.appendChild(item);
+    });
+  }
+
+  // 4. دوال الحفظ وتبديل حالة التوفر في Supabase
+  window.saveProProduct = async function(id) {
+    const newPrice = document.getElementById('edit-price-' + id).value;
+    const newOldPrice = document.getElementById('edit-old-' + id).value;
+    if (!newPrice) { alert('يرجى إدخال السعر الحالي'); return; }
+
+    const { error } = await db.from('products').update({
+      price: Number(newPrice),
+      old_price: newOldPrice ? Number(newOldPrice) : null
+    }).eq('id', id);
+
+    if (error) {
+      alert('حدث خطأ أثناء الحفظ: ' + error.message);
+    } else {
+      alert('✅ تم تحديث السعر والخصم بنجاح!');
+      location.reload();
+    }
+  };
+
+  window.toggleProStock = async function(id, currentStatus) {
+    const { error } = await db.from('products').update({
+      in_stock: !currentStatus
+    }).eq('id', id);
+
+    if (error) {
+      alert('حدث خطأ: ' + error.message);
+    } else {
+      location.reload();
+    }
+  };
+
+  // 5. تحديث عرض البطاقات للزبائن لإظهار الخصم وحالة التوفر تلقائياً
+  function enhanceCustomerCards() {
+    if (typeof allProducts === 'undefined' || !allProducts.length) return;
+    allProducts.forEach(p => {
+      const qtyEl = document.getElementById('qty-' + p.id);
+      if (!qtyEl) return;
+      const card = qtyEl.closest('div[style*="background"], .product-card') || qtyEl.parentElement.parentElement;
+      if (!card || card.dataset.proEnhanced) return;
+      card.dataset.proEnhanced = 'true';
+
+      // إظهار السعر قبل الخصم مشطوباً
+      if (p.old_price && Number(p.old_price) > Number(p.price)) {
+        const priceDiv = card.querySelector('.product-price');
+        if (priceDiv) {
+          priceDiv.innerHTML += ` <span style="text-decoration:line-through; color:#888; font-size:13px; margin-right:6px;">${Number(p.old_price).toLocaleString('en-US')} ل.س</span> <span style="background:#dc2626; color:#fff; font-size:11px; padding:2px 6px; border-radius:6px;">خصم</span>`;
+        }
+      }
+
+      // إظهار شارة "نفدت الكمية" إذا كان غير متوفر
+      if (p.in_stock === false) {
+        card.style.opacity = '0.65';
+        const badge = document.createElement('div');
+        badge.textContent = '❌ نفدت الكمية مؤقتاً';
+        badge.style.cssText = 'background:#7f1d1d; color:#fecaca; text-align:center; padding:5px; border-radius:8px; font-size:12px; font-weight:bold; margin-bottom:8px;';
+        card.insertBefore(badge, card.firstChild);
+      }
+    });
+  }
+
+  // 6. ربط حقل السعر القديم عند إضافة منتج جديد
+  const addForm = document.getElementById('addProductForm');
+  if (addForm) {
+    addForm.addEventListener('submit', function() {
+      const oldVal = document.getElementById('pOldPrice')?.value;
+      if (oldVal) {
+        sessionStorage.setItem('pending_old_price', oldVal);
+      }
+    }, true);
+  }
+
+  // تشغيل الفحص بعد تحميل بيانات المتجر
+  const initInterval = setInterval(() => {
+    if (typeof db !== 'undefined' && db) {
+      loadProAdminControls();
+      enhanceCustomerCards();
+      if (typeof allProducts !== 'undefined' && allProducts.length > 0) {
+        clearInterval(initInterval);
+      }
+    }
+  }, 800);
+})();
+</script>
+<!-- نهاية كود تطوير لوحة الإدارة -->
 
 </body>
 </html>
