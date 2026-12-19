@@ -2983,6 +2983,63 @@ window.addEventListener('pointerdown', async function(e) {
   }
 }, true);
 </script>
+<script>
+// تشغيل قائمة الإدارة السريعة تلقائياً عند فتح لوحة الإدارة وإخفاء زر الدخول العائم
+setInterval(async function() {
+  var panel = document.getElementById('adminPanel');
+  if (panel && panel.classList.contains('open')) {
+    var floatBtn = document.getElementById('alrifai-admin-text-btn');
+    if (floatBtn) floatBtn.style.display = 'none';
+
+    var listBox = document.getElementById('alrifai-pro-list');
+    if (listBox && listBox.textContent.indexOf('جاري') !== -1 && window.supabase) {
+      var client = window.supabase.createClient(
+        'https://supabase.co',
+        'sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2'
+      );
+      var res = await client.from('products').select('*').order('id', { ascending: false });
+      if (res.data) {
+        listBox.innerHTML = '';
+        res.data.forEach(function(p) {
+          var inStock = p.in_stock !== false;
+          var item = document.createElement('div');
+          item.style.cssText = 'background:#111; border:1px solid #333; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px; margin-bottom:8px;';
+          item.innerHTML =
+            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+              '<strong style="color:#fff; font-size:14px;">' + (p.name || '') + '</strong>' +
+              '<span style="font-size:12px; padding:2px 8px; border-radius:6px; background:' + (inStock ? '#143d22' : '#4a1515') + '; color:' + (inStock ? '#4ade80' : '#f87171') + ';">' + (inStock ? '✅ متوفر' : '❌ نفدت الكمية') + '</span>' +
+            '</div>' +
+            '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
+              '<div><label style="font-size:11px; color:#aaa; display:block;">السعر الحالي:</label><input type="number" id="fast-price-' + p.id + '" value="' + (p.price || '') + '" class="form-control" style="padding:7px; font-size:13px;"></div>' +
+              '<div><label style="font-size:11px; color:#aaa; display:block;">السعر قبل الخصم:</label><input type="number" id="fast-old-' + p.id + '" value="' + (p.old_price || '') + '" placeholder="اختياري" class="form-control" style="padding:7px; font-size:13px;"></div>' +
+            '</div>' +
+            '<div style="display:flex; gap:8px; margin-top:4px;">' +
+              '<button type="button" onclick="window.fastSaveProd(' + p.id + ')" style="flex:1; background:#d4af37; color:#000; border:none; border-radius:8px; padding:8px; font-weight:bold; font-size:12px; cursor:pointer;">💾 حفظ التعديل</button>' +
+              '<button type="button" onclick="window.fastToggleStock(' + p.id + ', ' + inStock + ')" style="flex:1; background:' + (inStock ? '#374151' : '#166534') + '; color:#fff; border:none; border-radius:8px; padding:8px; font-weight:bold; font-size:12px; cursor:pointer;">' + (inStock ? '🚫 نفدت الكمية' : '✅ متوفر') + '</button>' +
+            '</div>';
+          listBox.appendChild(item);
+        });
+      }
+    }
+  }
+}, 1000);
+
+window.fastSaveProd = async function(id) {
+  var p = document.getElementById('fast-price-' + id).value;
+  var o = document.getElementById('fast-old-' + id).value;
+  var client = window.supabase.createClient('https://supabase.co', 'sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2');
+  var res = await client.from('products').update({ price: Number(p), old_price: o ? Number(o) : null }).eq('id', id);
+  if (res.error) alert('خطأ في الصلاحيات أو الاتصال: ' + res.error.message);
+  else { alert('✅ تم حفظ التعديل بنجاح!'); location.reload(); }
+};
+
+window.fastToggleStock = async function(id, status) {
+  var client = window.supabase.createClient('https://supabase.co', 'sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2');
+  var res = await client.from('products').update({ in_stock: !status }).eq('id', id);
+  if (res.error) alert('خطأ: ' + res.error.message);
+  else location.reload();
+};
+</script>
 
 </body>
 </html>
