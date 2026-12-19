@@ -1240,6 +1240,31 @@ startStore();
 })();
 </script>
 
+  <script>
+(function(){
+  function moveHeartToImageCorner(){
+    document.querySelectorAll('.alrifai-fav-btn, .alrifai-smart-tag').forEach(el => {
+      const oldBox = el.parentElement;
+      if (!oldBox) return;
+      // البحث عن الحاوية الكبيرة للبطاقة التي تضم الصورة بداخلها
+      let fullCard = oldBox;
+      while (fullCard && fullCard !== document.body && !fullCard.querySelector('img')) {
+        fullCard = fullCard.parentElement;
+      }
+      if (fullCard && fullCard !== document.body && fullCard !== oldBox) {
+        if (getComputedStyle(fullCard).position === 'static') {
+          fullCard.style.position = 'relative';
+        }
+        fullCard.appendChild(el);
+      }
+    });
+  }
+
+  moveHeartToImageCorner();
+  new MutationObserver(moveHeartToImageCorner).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
     
 </body>
 </html>
