@@ -563,15 +563,70 @@ if ('serviceWorker' in navigator) {
 startStore();
 </script>
 <style>
-  #alrifai-top-bar { width: 100%; background: linear-gradient(90deg, #0a0a0a 0%, #1d180c 50%, #0a0a0a 100%); border-bottom: 1.5px solid #d4af37; color: #f5d77f; padding: 9px 0; overflow: hidden; position: relative; z-index: 9999; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2); direction: rtl; }
-  .alrifai-marquee-track { display: inline-block; white-space: nowrap; font-size: 14px; font-weight: bold; letter-spacing: 0.3px; padding-right: 100%; animation: alrifaiScrollRTL 22s linear infinite; }
-  #alrifai-top-bar:hover .alrifai-marquee-track, #alrifai-top-bar:active .alrifai-marquee-track { animation-play-state: paused; }
-  @keyframes alrifaiScrollRTL { 0% { transform: translateX(0%); } 100% { transform: translateX(100%); } }
-
-  #alrifai-install-wrap { text-align: center; padding: 10px 15px 4px; position: relative; z-index: 9990; }
-  #alrifai-install-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #1b170d 0%, #090909 100%); color: #f5d77f; border: 1.5px solid #d4af37; padding: 9px 22px; border-radius: 50px; font-size: 14px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7), 0 0 12px rgba(212, 175, 55, 0.28); transition: all 0.25s ease; direction: rtl; }
-  #alrifai-install-btn:hover { background: linear-gradient(135deg, #d4af37 0%, #b5891c 100%); color: #000; transform: scale(1.03); }
+  #alrifai-top-bar{width:100%;background:linear-gradient(90deg,#0a0a0a,#1d180c,#0a0a0a);border-bottom:1.5px solid #d4af37;color:#f5d77f;padding:9px 0;overflow:hidden;position:relative;z-index:9999;box-shadow:0 4px 15px rgba(212,175,55,.25);direction:rtl}
+  .alrifai-marquee-track{display:inline-block;white-space:nowrap;font-size:14px;font-weight:700;padding-right:100%;animation:alrifaiScrollRTL 22s linear infinite}
+  #alrifai-top-bar:hover .alrifai-marquee-track,#alrifai-top-bar:active .alrifai-marquee-track{animation-play-state:paused}
+  @keyframes alrifaiScrollRTL{0%{transform:translateX(0%)}100%{transform:translateX(100%)}}
+  #alrifai-install-wrap{text-align:center;padding:10px 15px 4px;position:relative;z-index:9990}
+  #alrifai-install-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#1b170d,#090909);color:#f5d77f;border:1.5px solid #d4af37;padding:9px 22px;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.7),0 0 12px rgba(212,175,55,.28);direction:rtl}
+  #alrifai-bg-decor{position:fixed;top:45px;left:0;width:100%;height:280px;pointer-events:none;z-index:0;overflow:hidden}
+  .decor-icon{position:absolute;color:rgba(212,175,55,.14);filter:drop-shadow(0 0 8px rgba(212,175,55,.25));animation:floatGold 6s ease-in-out infinite;user-select:none}
+  .decor-1{top:15px;right:5%;font-size:40px;--r:-12deg}.decor-2{top:15px;left:5%;font-size:40px;--r:12deg;animation-delay:1.5s}
+  .decor-3{top:105px;right:3%;font-size:28px;--r:10deg;animation-delay:2.5s}.decor-4{top:105px;left:3%;font-size:28px;--r:-10deg;animation-delay:3.5s}
+  @keyframes floatGold{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-7px) rotate(var(--r,0deg))}}
+  #alrifai-search-wrap{max-width:600px;margin:12px auto 20px;padding:0 15px;position:relative;z-index:2}
+  #alrifai-search{width:100%;padding:12px 20px;border-radius:30px;border:1.5px solid #d4af37;background:rgba(20,20,20,.92);color:#fff;font-size:15px;outline:none;box-shadow:0 4px 15px rgba(212,175,55,.18);box-sizing:border-box;text-align:right}
+  .alrifai-round-qty-btn{width:32px!important;height:32px!important;min-width:32px!important;border-radius:50%!important;background:linear-gradient(145deg,#242014,#141414)!important;color:#f5d77f!important;border:1.5px solid #d4af37!important;font-size:18px!important;font-weight:700!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;cursor:pointer!important;box-shadow:0 3px 10px rgba(212,175,55,.25)!important}
+  .alrifai-add-btn-style{background:linear-gradient(135deg,#d4af37,#b5891c)!important;color:#000!important;font-weight:700!important;border:none!important;border-radius:12px!important;box-shadow:0 4px 12px rgba(212,175,55,.28)!important}
+  #alrifai-cart-btn{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#1f1a0d,#0d0d0d);color:#f5d77f;padding:13px 28px;border-radius:50px;font-weight:700;font-size:16px;box-shadow:0 8px 25px rgba(0,0,0,.85),0 0 18px rgba(212,175,55,.4);cursor:pointer;z-index:9998;display:flex;align-items:center;gap:10px;border:2px solid #d4af37;white-space:nowrap}
+  #alrifai-cart-count{background:linear-gradient(135deg,#d4af37,#b5891c);color:#000;padding:2px 10px;border-radius:20px;font-size:14px;font-weight:800}
+  #alrifai-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.85);background:radial-gradient(circle at top,#1f1b10,#080808);border:2px solid #d4af37;border-radius:22px;padding:26px 30px;text-align:center;z-index:10001;box-shadow:0 15px 45px rgba(0,0,0,.96),0 0 28px rgba(212,175,55,.45);opacity:0;pointer-events:none;transition:.3s;overflow:hidden;min-width:280px;max-width:88vw;direction:rtl}
+  #alrifai-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .toast-bg-baskets{position:absolute;inset:0;pointer-events:none;opacity:.14;font-size:24px;display:flex;flex-wrap:wrap;justify-content:space-around;align-items:center;padding:8px;gap:14px}
+  .toast-icon-circle{width:50px;height:50px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,#d4af37,#b5891c);color:#000;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+  .toast-title{font-size:20px;font-weight:800;color:#fff;margin-bottom:6px;position:relative;z-index:1}
+  .toast-sub{font-size:14px;color:#d8d8d8;margin-bottom:12px;position:relative;z-index:1}
+  .toast-brand{font-size:14px;font-weight:700;color:#f5d77f;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.4);padding:4px 18px;border-radius:20px;display:inline-block;position:relative;z-index:1}
+  #alrifai-cart-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;justify-content:center;align-items:center;padding:15px}
+  .cart-box{background:#181818;border:1.5px solid #d4af37;border-radius:18px;width:100%;max-width:450px;max-height:85vh;overflow-y:auto;padding:20px;color:#fff;direction:rtl}
+  .cart-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:10px;margin-bottom:15px}
+  .cart-item{display:flex;justify-content:space-between;align-items:center;background:#222;padding:10px 12px;border-radius:12px;margin-bottom:10px}
+  .cart-qty{display:flex;align-items:center;gap:6px}
+  .cart-input{width:100%;padding:11px;margin-top:8px;border-radius:10px;border:1px solid #444;background:#111;color:#fff;box-sizing:border-box}
+  .btn-whatsapp-order{width:100%;background:#25D366;color:#fff;border:none;padding:14px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:15px}
 </style>
+
+<div id="alrifai-bg-decor" aria-hidden="true">
+  <span class="decor-icon decor-1">🛍️</span><span class="decor-icon decor-2">🛒</span>
+  <span class="decor-icon decor-3">🛍️</span><span class="decor-icon decor-4">🛒</span>
+</div>
+
+<div id="alrifai-toast" role="status">
+  <div class="toast-bg-baskets"><span>🛍️</span><span>🛒</span><span>🛍️</span><span>🛒</span><span>🛒</span><span>🛍️</span><span>🛒</span><span>🛍️</span></div>
+  <div id="toast-icon" class="toast-icon-circle">✓</div>
+  <div id="toast-title" class="toast-title">تمت الإضافة بنجاح</div>
+  <div id="toast-sub" class="toast-sub" style="display:none;"></div>
+  <div class="toast-brand">✦ الرفاعي أونلاين ✦</div>
+</div>
+
+<div id="alrifai-cart-btn" onclick="toggleAlrifaiCart()">
+  <span>🛍️ سلة المشتريات</span><span id="alrifai-cart-count">0</span>
+</div>
+
+<div id="alrifai-cart-modal">
+  <div class="cart-box">
+    <div class="cart-header">
+      <h3 style="margin:0; color:#d4af37;">🛍️ سلة مشترياتك</h3>
+      <button onclick="toggleAlrifaiCart()" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">✕</button>
+    </div>
+    <div id="alrifai-cart-items"></div>
+    <div id="alrifai-cart-total" style="font-size:18px; font-weight:bold; color:#f5d77f; margin:15px 0; text-align:center;"></div>
+    <input type="text" id="cust-name" class="cart-input" placeholder="الاسم الكامل *">
+    <input type="text" id="cust-address" class="cart-input" placeholder="العنوان بالتفصيل *">
+    <input type="text" id="cust-notes" class="cart-input" placeholder="ملاحظات إضافية (اختياري)">
+    <button class="btn-whatsapp-order" onclick="sendAlrifaiWhatsApp()">📲 إرسال الطلب كاملاً عبر واتساب</button>
+  </div>
+</div>
 
 <script>
 (function() {
@@ -592,7 +647,6 @@ startStore();
 
     let deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
-
     document.getElementById('alrifai-install-btn').addEventListener('click', async () => {
       if (deferredPrompt) {
         deferredPrompt.prompt();
@@ -600,31 +654,30 @@ startStore();
         if (outcome === 'accepted') wrap.style.display = 'none';
         deferredPrompt = null;
       } else {
-        alert('📲 لتثبيت المتجر على هاتفك:\nاضغط على زر المشاركة أو القائمة (⋮) في المتصفح ثم اختر "إضافة إلى الشاشة الرئيسية".');
+        alert('📲 لتثبيت المتجر على هاتفك:\nاضغط على القائمة (⋮) أو زر المشاركة في المتصفح ثم اختر "إضافة إلى الشاشة الرئيسية".');
       }
     });
-
     window.addEventListener('appinstalled', () => { wrap.style.display = 'none'; });
   }
 
-  const SECRET_KEY = 'alrifai99';
-  const isSecretAdmin = new URLSearchParams(window.location.search).get('admin') === SECRET_KEY;
+  let alrifaiCart = JSON.parse(localStorage.getItem('alrifai_cart') || '[]');
+  let toastTimer = null;
 
-  function manageSecretAdminLock() {
-    document.querySelectorAll('button, a, div, span').forEach(el => {
-      if (el.children.length === 0) {
-        const t = (el.textContent || '').trim();
-        if (t === '🔒' || t.includes('الإدارة') || t.includes('لوحة التحكم') || t.includes('دخول المدير')) {
-          el.style.display = isSecretAdmin ? 'inline-block' : 'none';
-        }
-      }
-    });
+  function showAlrifaiAlert(title, subtitle, icon, duration) {
+    const toast = document.getElementById('alrifai-toast');
+    if (!toast) return;
+    document.getElementById('toast-title').textContent = title;
+    document.getElementById('toast-icon').textContent = icon || '✓';
+    const subEl = document.getElementById('toast-sub');
+    if (subtitle) { subEl.textContent = subtitle; subEl.style.display = 'block'; }
+    else { subEl.style.display = 'none'; }
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.classList.remove('show'); }, duration || 2200);
   }
 
-  manageSecretAdminLock();
-  setTimeout(manageSecretAdminLock, 1000);
-})();
-</script>
+
+
 
 
 
