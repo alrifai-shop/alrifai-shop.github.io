@@ -2704,6 +2704,35 @@ document.addEventListener('click', function(e) {
   }
 }, true);
 </script>
+<style>
+  /* إخفاء شريط حالة الاتصال "تم الاتصال بالمتجر بنجاح" نهائياً */
+  #connectionStatus {
+    display: none !important;
+  }
+</style>
+
+<script>
+(function() {
+  // إظهار زر الإدارة الذهبي في رابط الإدارة فقط (?admin=1)
+  if (window.location.search.indexOf('admin=1') !== -1) {
+    function showAdminBtn() {
+      if (document.getElementById('alrifai-admin-text-btn')) return;
+      var btn = document.createElement('button');
+      btn.id = 'alrifai-admin-text-btn';
+      btn.type = 'button';
+      btn.innerHTML = '🔐 تسجيل دخول إلى حساب الإدارة';
+      btn.style.cssText = 'position:fixed; bottom:18px; left:18px; z-index:99999; background:linear-gradient(135deg, #d4af37, #b8860b); color:#000; border:none; border-radius:12px; padding:11px 16px; font-weight:bold; font-size:13px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.85); font-family:inherit;';
+      btn.onclick = function() {
+        var modal = document.getElementById('adminLoginModal');
+        if (modal) modal.style.setProperty('display', 'flex', 'important');
+      };
+      document.body.appendChild(btn);
+    }
+    showAdminBtn();
+    window.addEventListener('load', showAdminBtn);
+  }
+})();
+</script>
 
 </body>
 </html>
