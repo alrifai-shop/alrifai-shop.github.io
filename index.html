@@ -2407,6 +2407,176 @@ setInterval(function() {
   }
 }, 250);
 </script>
+<!-- بداية كود زر الدخول الواضح في رابط الإدارة فقط -->
+<script>
+(function() {
+  var SB_URL = 'https://supabase.co';
+  var SB_KEY = 'sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2';
+  var isAdm = window.location.search.indexOf('admin=1') !== -1;
+
+  // 1. إظهار الخصومات وحالة التوفر (نفدت الكمية) لجميع الزوار على البطاقات
+  setInterval(function() {
+    if (typeof allProducts !== 'undefined' && allProducts.length > 0) {
+      allProducts.forEach(function(p) {
+        var qtyEl = document.getElementById('qty-' + p.id);
+        if (!qtyEl) return;
+        var card = qtyEl.closest('div[style*="background"], .product-card') || qtyEl.parentElement.parentElement;
+        if (!card || card.dataset.badgeDone) return;
+        card.dataset.badgeDone = 'true';
+
+        if (p.old_price && Number(p.old_price) > Number(p.price)) {
+          var priceDiv = card.querySelector('.product-price');
+          if (priceDiv) {
+            priceDiv.innerHTML += ' <span style="text-decoration:line-through; color:#888; font-size:13px; margin-right:6px;">' + Number(p.old_price).toLocaleString('en-US') + ' ل.س</span> <span style="background:#dc2626; color:#fff; font-size:11px; padding:2px 6px; border-radius:6px;">خصم</span>';
+          }
+        }
+        if (p.in_stock === false) {
+          card.style.opacity = '0.65';
+          var badge = document.createElement('div');
+          badge.textContent = '❌ نفدت الكمية مؤقتاً';
+          badge.style.cssText = 'background:#7f1d1d; color:#fecaca; text-align:center; padding:5px; border-radius:8px; font-size:12px; font-weight:bold; margin-bottom:8px;';
+          card.insertBefore(badge, card.firstChild);
+        }
+      });
+    }
+  }, 800);
+
+  // إذا لم يكن الرابط هو رابط الإدارة (?admin=1) نتوقف هنا ولا نُظهر أي أزرار إدارة
+  if (!isAdm) return;
+
+  // 2. إنشاء زر واضح "تسجيل دخول إلى حساب الإدارة" في رابط الإدارة فقط
+  function createAdminTextButton() {
+    if (document.getElementById('alrifai-admin-text-btn')) return;
+    var btn = document.createElement('button');
+    btn.id = 'alrifai-admin-text-btn';
+    btn.type = 'button';
+    btn.innerHTML = '🔐 تسجيل دخول إلى حساب الإدارة';
+    btn.style.cssText = 'position:fixed; bottom:18px; left:18px; z-index:99999; background:linear-gradient(135deg, #d4af37, #b8860b); color:#000; border:none; border-radius:12px; padding:11px 16px; font-weight:bold; font-size:13px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.75); font-family:inherit;';
+    
+    btn.onclick = function() {
+      var modal = document.getElementById('adminLoginModal');
+      if (modal) {
+        modal.style.setProperty('display', 'flex', 'important');
+        fixModalLoginButton();
+      }
+    };
+    document.body.appendChild(btn);
+  }
+
+  // 3. تفعيل زر "دخول" داخل النافذة وربطه بـ Supabase
+  function fixModalLoginButton() {
+    var modal = document.getElementById('adminLoginModal');
+    if (!modal) return;
+    var loginBtn = document.getElementById('doLoginBtn');
+    if (!loginBtn) {
+      var cancelBtn = modal.querySelector('button[onclick="closeLoginModal()"]');
+      if (cancelBtn && cancelBtn.parentElement) {
+        loginBtn = document.createElement('button');
+        loginBtn.id = 'doLoginBtn';
+        loginBtn.type = 'button';
+        loginBtn.textContent = 'دخول';
+        cancelBtn.parentElement.insertBefore(loginBtn, cancelBtn);
+      }
+    }
+    if (loginBtn) {
+      loginBtn.style.cssText = 'flex:1; padding:10px; border-radius:8px; border:none; background:#d4af37; color:#000; font-weight:bold; cursor:pointer; display:block !important; visibility:visible !important; opacity:1 !important;';
+      loginBtn.onclick = async function(e) {
+        e.preventDefault();
+        var email = (document.getElementById('loginEmail').value || '').trim();
+        var password = document.getElementById('loginPassword').value || '';
+        if (!email || !password) {
+          alert('يرجى إدخال البريد الإلكتروني وكلمة السر');
+          return;
+        }
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'جاري الدخول...';
+        try {
+          var client = window.supabase.createClient(SB_URL, SB_KEY);
+          var res = await client.auth.signInWithPassword({ email: email, password: password });
+          if (res.error) {
+            alert('خطأ في بيانات الدخول:\n' + res.error.message);
+          } else {
+            modal.style.display = 'none';
+            var panel = document.getElementById('adminPanel');
+            if (panel) {
+              panel.style.setProperty('display', 'block', 'important');
+              panel.classList.add('open');
+              panel.scrollIntoView({ behavior: 'smooth' });
+            }
+            buildProAdminBox();
+          }
+        } catch (err) {
+          alert('حدث خطأ: ' + err.message);
+        } finally {
+          loginBtn.disabled = false;
+          loginBtn.textContent = 'دخول';
+        }
+      };
+    }
+  }
+
+  // 4. بناء لوحة التحكم السريعة (تعديل الأسعار، الخصومات، وحالة التوفر)
+  async function buildProAdminBox() {
+    var adminPanel = document.getElementById('adminPanel');
+    if (!adminPanel || !window.supabase) return;
+
+    var proBox = document.getElementById('alrifai-pro-box-v2');
+    if (!proBox) {
+      proBox = document.createElement('div');
+      proBox.id = 'alrifai-pro-box-v2';
+      proBox.style.cssText = 'margin-top:20px; padding:14px; background:#1c1910; border:1px solid #d4af37; border-radius:12px;';
+      proBox.innerHTML = '<h3 style="color:#d4af37; margin:0 0 10px; font-size:16px;">⚡ إدارة سريعة (تعديل الأسعار، الخصومات، والتوفر)</h3><div id="alrifai-pro-items-v2" style="display:flex; flex-direction:column; gap:10px;">جاري التحميل...</div>';
+      adminPanel.appendChild(proBox);
+    }
+
+    var list = document.getElementById('alrifai-pro-items-v2');
+    var client = window.supabase.createClient(SB_URL, SB_KEY);
+    var res = await client.from('products').select('*').order('id', { ascending: false });
+    if (res.error || !res.data) return;
+
+    list.innerHTML = '';
+    res.data.forEach(function(p) {
+      var inStock = p.in_stock !== false;
+      var card = document.createElement('div');
+      card.style.cssText = 'background:#111; border:1px solid #333; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px;';
+      card.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+          '<strong style="color:#fff; font-size:14px;">' + (p.name || '') + '</strong>' +
+          '<span style="font-size:12px; padding:2px 8px; border-radius:6px; background:' + (inStock ? '#143d22' : '#4a1515') + '; color:' + (inStock ? '#4ade80' : '#f87171') + ';">' + (inStock ? '✅ متوفر' : '❌ نفدت الكمية') + '</span>' +
+        '</div>' +
+        '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
+          '<div><label style="font-size:11px; color:#aaa; display:block;">السعر الحالي:</label><input type="number" id="v2-price-' + p.id + '" value="' + (p.price || '') + '" class="form-control" style="padding:7px; font-size:13px;"></div>' +
+          '<div><label style="font-size:11px; color:#aaa; display:block;">السعر قبل الخصم:</label><input type="number" id="v2-old-' + p.id + '" value="' + (p.old_price || '') + '" placeholder="اختياري" class="form-control" style="padding:7px; font-size:13px;"></div>' +
+        '</div>' +
+        '<div style="display:flex; gap:8px; margin-top:4px;">' +
+          '<button type="button" onclick="window.v2SaveProduct(' + p.id + ')" style="flex:1; background:#d4af37; color:#000; border:none; border-radius:8px; padding:8px; font-weight:bold; font-size:12px; cursor:pointer;">💾 حفظ التعديل</button>' +
+          '<button type="button" onclick="window.v2ToggleStock(' + p.id + ', ' + inStock + ')" style="flex:1; background:' + (inStock ? '#374151' : '#166534') + '; color:#fff; border:none; border-radius:8px; padding:8px; font-weight:bold; font-size:12px; cursor:pointer;">' + (inStock ? '🚫 نفدت الكمية' : '✅ متوفر') + '</button>' +
+        '</div>';
+      list.appendChild(card);
+    });
+  }
+
+  window.v2SaveProduct = async function(id) {
+    var pVal = document.getElementById('v2-price-' + id).value;
+    var oVal = document.getElementById('v2-old-' + id).value;
+    if (!pVal) { alert('يرجى إدخال السعر الحالي'); return; }
+    var client = window.supabase.createClient(SB_URL, SB_KEY);
+    var res = await client.from('products').update({ price: Number(pVal), old_price: oVal ? Number(oVal) : null }).eq('id', id);
+    if (res.error) alert('خطأ: ' + res.error.message);
+    else { alert('✅ تم التحديث بنجاح!'); location.reload(); }
+  };
+
+  window.v2ToggleStock = async function(id, status) {
+    var client = window.supabase.createClient(SB_URL, SB_KEY);
+    var res = await client.from('products').update({ in_stock: !status }).eq('id', id);
+    if (res.error) alert('خطأ: ' + res.error.message);
+    else location.reload();
+  };
+
+  setInterval(createAdminTextButton, 500);
+})();
+</script>
+<!-- نهاية كود زر الدخول الواضح في رابط الإدارة -->
 
 </body>
 </html>
