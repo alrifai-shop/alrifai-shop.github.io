@@ -1260,7 +1260,126 @@ startStore();
   }, 500);
 })();
 </script>
- 
+ <style>
+  /* 1. بطاقة الترحيب الملكية الفاخرة (VIP Hero Card) */
+  #alrifai-vip-hero {
+    max-width: 650px;
+    margin: 14px auto 20px;
+    padding: 24px 18px;
+    background: radial-gradient(circle at top right, #2b220e 0%, #110f0a 55%, #080808 100%);
+    border: 1.5px solid #d4af37;
+    border-radius: 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85), inset 0 0 25px rgba(212, 175, 55, 0.15);
+    direction: rtl;
+  }
+  /* تأثير لمعة ذهبية ناعمة تمر على البطاقة */
+  #alrifai-vip-hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(245, 215, 127, 0.12), transparent);
+    transform: skewX(-25deg);
+    animation: vipShimmer 5s infinite;
+    pointer-events: none;
+  }
+  @keyframes vipShimmer {
+    0% { left: -100%; }
+    45%, 100% { left: 160%; }
+  }
+  .vip-crown-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(212, 175, 55, 0.15);
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    color: #f5d77f;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 50px;
+    margin-bottom: 10px;
+  }
+  .vip-headline {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 900;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .vip-headline span {
+    color: #f5d77f;
+  }
+  .vip-subtext {
+    color: #cccccc;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  /* 2. شريط الإحصائيات الماسي داخل البطاقة */
+  .vip-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(212, 175, 55, 0.25);
+  }
+  .vip-stat-item strong {
+    display: block;
+    color: #f5d77f;
+    font-size: 16px;
+    font-weight: 900;
+  }
+  .vip-stat-item span {
+    color: #aaa;
+    font-size: 11px;
+  }
+
+  /* 3. زر الاستكشاف الملكي */
+  .vip-explore-btn {
+    background: linear-gradient(135deg, #d4af37 0%, #b5891c 100%);
+    color: #000;
+    border: none;
+    padding: 11px 28px;
+    border-radius: 50px;
+    font-size: 14.5px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 18px rgba(212, 175, 55, 0.4);
+    transition: 0.25s;
+  }
+  .vip-explore-btn:hover {
+    transform: scale(1.04);
+  }
+</style>
+
+<script>
+(function(){
+  const searchWrap = document.getElementById('alrifai-search-wrap');
+  if (searchWrap && !document.getElementById('alrifai-vip-hero')) {
+    const hero = document.createElement('div');
+    hero.id = 'alrifai-vip-hero';
+    hero.innerHTML =
+      '<div class="vip-crown-badge">👑 تجربة تسوق ملكية وموثوقة</div>' +
+      '<div class="vip-headline">اختيارات راقية تليق بذوقك في <span>الرفاعي أونلاين</span></div>' +
+      '<div class="vip-subtext">نجمع لك أرقى المنتجات بجودة استثنائية وأسعار مدروسة، مع خدمة عملاء فورية عبر واتساب.</div>' +
+      '<div class="vip-stats-grid">' +
+        '<div class="vip-stat-item"><strong>100%</strong><span>جودة مضمونة</span></div>' +
+        '<div class="vip-stat-item"><strong>مباشر</strong><span>تواصل فوري واتساب</span></div>' +
+        '<div class="vip-stat-item"><strong>موثق ✓</strong><span>إدارة عبد اللطيف الرفاعي</span></div>' +
+      '</div>' +
+      '<button type="button" class="vip-explore-btn" onclick="document.getElementById(\'alrifai-search\').scrollIntoView({behavior:\'smooth\'})">✨ استكشف المنتجات الآن</button>';
+
+    searchWrap.parentNode.insertBefore(hero, searchWrap);
+  }
+})();
+</script>
+
 
     
 </body>
