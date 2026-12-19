@@ -2577,6 +2577,26 @@ setInterval(function() {
 })();
 </script>
 <!-- نهاية كود زر الدخول الواضح في رابط الإدارة -->
+<script>
+// إعادة تفعيل دالة تسجيل الدخول الأصلية التي كانت تعمل بالأمس
+setInterval(function() {
+  var btn = document.getElementById('doLoginBtn');
+  if (btn && btn.dataset.restored !== '1') {
+    btn.dataset.restored = '1';
+    btn.onclick = function() {
+      if (typeof submitAdminLogin === 'function') {
+        submitAdminLogin();
+      }
+      setTimeout(function() {
+        var panel = document.getElementById('adminPanel');
+        if (panel && panel.classList.contains('open')) {
+          panel.style.setProperty('display', 'block', 'important');
+        }
+      }, 1000);
+    };
+  }
+}, 400);
+</script>
 
 </body>
 </html>
