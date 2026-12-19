@@ -309,6 +309,38 @@
   };
 })();
 </script>
+<script>
+// 1. تحديث الرمز تلقائياً إلى الرمز الجديد Abod1122
+if (sessionStorage.getItem('alrifai_fast_pass') && sessionStorage.getItem('alrifai_fast_pass') !== 'Abod1122') {
+  sessionStorage.setItem('alrifai_fast_pass', 'Abod1122');
+  location.reload();
+}
+
+// 2. تصحيح اسم عمود الصورة تلقائياً قبل إرسال أي منتج جديد
+(function() {
+  var origFetch = window.fetch;
+  window.fetch = async function(url, options) {
+    if (options && options.method === 'POST' && typeof options.body === 'string' && url.indexOf('/products') !== -1) {
+      try {
+        var checkRes = await origFetch(url.split('?')[0] + '?select=*&limit=1', { headers: options.headers });
+        var sample = await checkRes.json();
+        if (sample && sample.length > 0) {
+          var cols = Object.keys(sample[0]);
+          var arr = JSON.parse(options.body);
+          var item = arr[0];
+          var imgVal = item.image || item.image_url || '';
+          delete item.image;
+          delete item.image_url;
+          var imgCol = cols.find(function(c) { return /img|image|photo|pic/i.test(c); });
+          if (imgCol && imgVal) item[imgCol] = imgVal;
+          options.body = JSON.stringify([item]);
+        }
+      } catch (e) {}
+    }
+    return origFetch.apply(this, arguments);
+  };
+})();
+</script>
 
 </body>
 </html>
