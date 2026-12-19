@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>إدارة متجر الرفاعي أونلاين</title>
+  <title>غرفة إدارة متجر الرفاعي أونلاين</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #0d0d0d; color: #fff; margin: 0; padding: 16px; }
@@ -30,17 +29,19 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1>⚙️ إدارة متجر الرفاعي أونلاين</h1>
-      <p style="color:#aaa; font-size:13px; margin:6px 0 0;">لوحة سريعة تعمل مباشرة بدون VPN</p>
+      <h1>⚙️ غرفة إدارة متجر الرفاعي أونلاين</h1>
+      <p style="color:#aaa; font-size:13px; margin:6px 0 0;">إدارة المنتجات والأسعار والخصومات</p>
     </div>
 
+    <!-- نافذة الدخول -->
     <div id="loginBox" class="card">
       <h2>🔐 دخول الإدارة</h2>
       <label>أدخل رمز الإدارة:</label>
-      <input type="password" id="passInput" placeholder="••••••••">
-      <button class="btn btn-gold" onclick="unlockPanel()">فتح لوحة التحكم</button>
+      <input type="password" id="passInput" placeholder="اكتب رمز الإدارة هنا">
+      <button type="button" class="btn btn-gold" id="openBtn">فتح لوحة التحكم</button>
     </div>
 
+    <!-- محتوى الإدارة -->
     <div id="adminContent" style="display:none;">
       <div class="card">
         <h2>➕ إضافة منتج جديد</h2>
@@ -62,7 +63,7 @@
         <input type="text" id="newImg" placeholder="https://...">
         <label>وصف مختصر:</label>
         <textarea id="newDesc" rows="2" placeholder="تفاصيل المنتج..."></textarea>
-        <button class="btn btn-gold" id="addBtn" onclick="addProduct()">💾 نشر المنتج</button>
+        <button type="button" class="btn btn-gold" id="addBtn">💾 نشر المنتج</button>
       </div>
 
       <div class="card">
@@ -70,20 +71,14 @@
         <div id="productsList">جاري تحميل المنتجات...</div>
       </div>
 
-      <button class="btn btn-gray" onclick="logout()">🚪 خروج</button>
+      <button type="button" class="btn btn-gray" id="logoutBtn">🚪 تسجيل خروج</button>
     </div>
   </div>
 
   <script>
-    const API_URL = 'https://supabase.co';
-    const API_KEY = 'sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2';
-    let adminPass = sessionStorage.getItem('alrifai_fast_pass') || '';
-
-    if (adminPass) {
-      document.getElementById('loginBox').style.display = 'none';
-      document.getElementById('adminContent').style.display = 'block';
-      loadProducts();
-    }
+    var API_URL = 'https://' + 'wedaxsdzbknwkobneyot' + '.supabase.co/rest/v1/products';
+    var API_KEY = 'sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2';
+    var adminPass = sessionStorage.getItem('alrifai_fast_pass') || '';
 
     function getHeaders() {
       return {
@@ -95,28 +90,39 @@
       };
     }
 
-    function unlockPanel() {
-      const val = document.getElementById('passInput').value.trim();
-      if (!val) return alert('يرجى كتابة رمز الإدارة');
-      adminPass = val;
-      sessionStorage.setItem('alrifai_fast_pass', val);
+    function showAdminArea() {
       document.getElementById('loginBox').style.display = 'none';
       document.getElementById('adminContent').style.display = 'block';
       loadProducts();
     }
 
-    function logout() {
-      sessionStorage.removeItem('alrifai_fast_pass');
-      location.reload();
+    if (adminPass) {
+      showAdminArea();
     }
 
+    document.getElementById('openBtn').addEventListener('click', function() {
+      var val = document.getElementById('passInput').value.trim();
+      if (!val) {
+        alert('يرجى إدخال رمز الإدارة أولاً');
+        return;
+      }
+      adminPass = val;
+      sessionStorage.setItem('alrifai_fast_pass', val);
+      showAdminArea();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+      sessionStorage.removeItem('alrifai_fast_pass');
+      location.reload();
+    });
+
     async function loadProducts() {
-      const list = document.getElementById('productsList');
-      list.innerHTML = 'جاري التحميل...';
+      var list = document.getElementById('productsList');
+      list.innerHTML = 'جاري تحميل المنتجات...';
       try {
-        const res = await fetch(API_URL + '?select=*&order=id.desc', { headers: getHeaders() });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.message || 'خطأ في التحميل');
+        var res = await fetch(API_URL + '?select=*&order=id.desc', { headers: getHeaders() });
+        var data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'خطأ في الاتصال بقاعدة البيانات');
 
         if (!data.length) {
           list.innerHTML = '<p style="color:#aaa;">لا توجد منتجات حالياً.</p>';
@@ -124,35 +130,26 @@
         }
 
         list.innerHTML = '';
-        data.forEach(p => {
-          const inStock = p.in_stock !== false;
-          const div = document.createElement('div');
+        data.forEach(function(p) {
+          var inStock = p.in_stock !== false;
+          var div = document.createElement('div');
           div.className = 'prod-item';
-          div.innerHTML = `
-            <div class="prod-top">
-              <strong style="font-size:16px;">${p.name || ''}</strong>
-              <span style="font-size:12px; padding:3px 8px; border-radius:6px; background:${inStock ? '#143d22' : '#4a1515'}; color:${inStock ? '#4ade80' : '#f87171'};">
-                ${inStock ? '✅ متوفر' : '❌ نفدت الكمية'}
-              </span>
-            </div>
-            <div class="grid-2">
-              <div>
-                <label>السعر الحالي:</label>
-                <input type="number" id="price-${p.id}" value="${p.price || ''}">
-              </div>
-              <div>
-                <label>السعر قبل الخصم:</label>
-                <input type="number" id="old-${p.id}" value="${p.old_price || ''}" placeholder="اختياري">
-              </div>
-            </div>
-            <div class="actions">
-              <button class="btn-gold" onclick="saveProduct(${p.id})">💾 حفظ</button>
-              <button class="${inStock ? 'btn-gray' : 'btn-green'}" onclick="toggleStock(${p.id}, ${inStock})">
-                ${inStock ? '🚫 نفدت' : '✅ متوفر'}
-              </button>
-              <button class="btn-red" onclick="deleteProduct(${p.id})">🗑️ حذف</button>
-            </div>
-          `;
+          div.innerHTML =
+            '<div class="prod-top">' +
+              '<strong style="font-size:16px;">' + (p.name || '') + '</strong>' +
+              '<span style="font-size:12px; padding:3px 8px; border-radius:6px; background:' + (inStock ? '#143d22' : '#4a1515') + '; color:' + (inStock ? '#4ade80' : '#f87171') + ';">' +
+                (inStock ? '✅ متوفر' : '❌ نفدت الكمية') +
+              '</span>' +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<div><label>السعر الحالي:</label><input type="number" id="price-' + p.id + '" value="' + (p.price || '') + '"></div>' +
+              '<div><label>السعر قبل الخصم:</label><input type="number" id="old-' + p.id + '" value="' + (p.old_price || '') + '" placeholder="اختياري"></div>' +
+            '</div>' +
+            '<div class="actions">' +
+              '<button type="button" class="btn-gold" onclick="saveProduct(' + p.id + ')">💾 حفظ</button>' +
+              '<button type="button" class="' + (inStock ? 'btn-gray' : 'btn-green') + '" onclick="toggleStock(' + p.id + ', ' + inStock + ')">' + (inStock ? '🚫 نفدت' : '✅ متوفر') + '</button>' +
+              '<button type="button" class="btn-red" onclick="deleteProduct(' + p.id + ')">🗑️ حذف</button>' +
+            '</div>';
           list.appendChild(div);
         });
       } catch (e) {
@@ -160,26 +157,26 @@
       }
     }
 
-    async function addProduct() {
-      const name = document.getElementById('newName').value.trim();
-      const price = document.getElementById('newPrice').value;
-      const old_price = document.getElementById('newOldPrice').value;
-      const category = document.getElementById('newCat').value.trim();
-      const image_url = document.getElementById('newImg').value.trim();
-      const description = document.getElementById('newDesc').value.trim();
+    document.getElementById('addBtn').addEventListener('click', async function() {
+      var name = document.getElementById('newName').value.trim();
+      var price = document.getElementById('newPrice').value;
+      var old_price = document.getElementById('newOldPrice').value;
+      var category = document.getElementById('newCat').value.trim();
+      var image_url = document.getElementById('newImg').value.trim();
+      var description = document.getElementById('newDesc').value.trim();
 
-      if (!name || !price) return alert('أدخل اسم المنتج والسعر الحالي');
+      if (!name || !price) { alert('أدخل اسم المنتج والسعر الحالي'); return; }
 
-      const btn = document.getElementById('addBtn');
+      var btn = this;
       btn.disabled = true;
       btn.textContent = 'جاري النشر...';
 
       try {
-        const res = await fetch(API_URL, {
+        var res = await fetch(API_URL, {
           method: 'POST',
           headers: getHeaders(),
           body: JSON.stringify([{
-            name,
+            name: name,
             price: Number(price),
             old_price: old_price ? Number(old_price) : null,
             category: category || 'عام',
@@ -188,7 +185,7 @@
             in_stock: true
           }])
         });
-        const data = await res.json();
+        var data = await res.json();
         if (!res.ok) throw new Error(data.message || 'تأكد من رمز الإدارة');
         alert('✅ تم نشر المنتج بنجاح!');
         document.getElementById('newName').value = '';
@@ -201,14 +198,14 @@
         btn.disabled = false;
         btn.textContent = '💾 نشر المنتج';
       }
-    }
+    });
 
-    async function saveProduct(id) {
-      const price = document.getElementById('price-' + id).value;
-      const old_price = document.getElementById('old-' + id).value;
-      if (!price) return alert('أدخل السعر الحالي');
+    window.saveProduct = async function(id) {
+      var price = document.getElementById('price-' + id).value;
+      var old_price = document.getElementById('old-' + id).value;
+      if (!price) { alert('أدخل السعر الحالي'); return; }
       try {
-        const res = await fetch(API_URL + '?id=eq.' + id, {
+        var res = await fetch(API_URL + '?id=eq.' + id, {
           method: 'PATCH',
           headers: getHeaders(),
           body: JSON.stringify({
@@ -222,11 +219,11 @@
       } catch (e) {
         alert('❌ خطأ: ' + e.message);
       }
-    }
+    };
 
-    async function toggleStock(id, current) {
+    window.toggleStock = async function(id, current) {
       try {
-        const res = await fetch(API_URL + '?id=eq.' + id, {
+        var res = await fetch(API_URL + '?id=eq.' + id, {
           method: 'PATCH',
           headers: getHeaders(),
           body: JSON.stringify({ in_stock: !current })
@@ -236,17 +233,9 @@
       } catch (e) {
         alert('❌ خطأ: ' + e.message);
       }
-    }
+    };
 
-    async function deleteProduct(id) {
+    window.deleteProduct = async function(id) {
       if (!confirm('حذف المنتج نهائياً؟')) return;
       try {
-        const res = await fetch(API_URL + '?id=eq.' + id, {
-          method: 'DELETE',
-          headers: getHeaders()
-        });
-        if (!res.ok) throw new Error('تأكد من رمز الإدارة');
-        loadProducts();
-      } catch (e) {
-        alert('❌ خطأ: ' + e.message);
-      }
+
