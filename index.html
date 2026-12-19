@@ -3127,6 +3127,118 @@ window.fastToggleStock = async function(id, status) {
 })();
 </script>
 <!-- نهاية كود شعار المفضلة -->
+<!-- بداية كود التصميم الحضاري الدائري وترتيب العدد والسعر في سطر واحد -->
+<style>
+  /* 1. تنسيق بطاقة المنتج بالكامل لتكون متناسقة وعصرية */
+  #productsGrid > div {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    background: linear-gradient(160deg, #181818 0%, #0e0e0e 100%) !important;
+    border: 1px solid rgba(212, 175, 55, 0.32) !important;
+    border-radius: 20px !important;
+    padding: 16px 12px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  /* 2. تحويل صورة المنتج إلى دائرة بإطار ذهبي أنيق */
+  #productsGrid > div img {
+    width: 112px !important;
+    height: 112px !important;
+    min-width: 112px !important;
+    min-height: 112px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    border: 2.5px solid #d4af37 !important;
+    box-shadow: 0 6px 18px rgba(212, 175, 55, 0.25) !important;
+    margin: 4px auto 10px auto !important;
+    display: block !important;
+  }
+
+  /* 3. تنسيق كبسولة الزائد والناقص تحت الدائرة مباشرة */
+  .alrifai-modern-qty {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    background: #1c1a14 !important;
+    border: 1px solid rgba(212, 175, 55, 0.45) !important;
+    border-radius: 50px !important;
+    padding: 4px 10px !important;
+    margin: 0 auto 10px auto !important;
+  }
+  .alrifai-modern-qty button {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    border-radius: 50% !important;
+    border: none !important;
+    background: linear-gradient(135deg, #d4af37, #b8860b) !important;
+    color: #000 !important;
+    font-weight: bold !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+  }
+  .alrifai-modern-qty span {
+    color: #fff !important;
+    font-weight: bold !important;
+    font-size: 14px !important;
+    min-width: 18px !important;
+    text-align: center !important;
+  }
+
+  /* 4. جعل اسم المنتج والسعر في سطر واحد أنيق دون التفاف */
+  #productsGrid > div h3,
+  #productsGrid > div .product-title {
+    font-size: 15px !important;
+    margin: 2px 0 6px 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+
+  #productsGrid > div .product-price,
+  #productsGrid > div [id^="total-"] {
+    white-space: nowrap !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #e5c975 !important;
+    margin: 4px 0 !important;
+    letter-spacing: 0.2px !important;
+  }
+</style>
+
+<script>
+(function() {
+  setInterval(function() {
+    var cards = document.querySelectorAll('#productsGrid > div');
+    cards.forEach(function(card) {
+      if (card.dataset.modernStyled === '1') return;
+
+      var img = card.querySelector('img');
+      var qtySpan = card.querySelector('[id^="qty-"]');
+      if (!img || !qtySpan) return;
+
+      var qtyBox = qtySpan.parentElement;
+      if (qtyBox) {
+        qtyBox.classList.add('alrifai-modern-qty');
+        // نقل كبسولة الزائد والناقص لتصبح تحت الصورة الدائرية مباشرة
+        img.insertAdjacentElement('afterend', qtyBox);
+      }
+
+      card.dataset.modernStyled = '1';
+    });
+  }, 500);
+})();
+</script>
+<!-- نهاية كود التصميم الحضاري الدائري -->
 
 </body>
 </html>
