@@ -4289,6 +4289,72 @@ window.fastToggleStock = async function(id, status) {
 })();
 </script>
 <!-- نهاية الكود الكامل للتطويرات -->
+<!-- ربط القلب الصافي بزر الفلترة "❤️ المفضلة" ليظهر المنتجات المفضلة عند الضغط عليه -->
+<script>
+(function() {
+  function getCleanFavIds() {
+    try {
+      var a = JSON.parse(localStorage.getItem('alrifai_favorites') || '[]');
+      var b = JSON.parse(localStorage.getItem('favorites') || '[]');
+      return Array.from(new Set(a.concat(b).map(String)));
+    } catch (e) {
+      return [];
+    }
+  }
+
+  // 1. تحديث العداد والمنتجات المفضلة باستمرار
+  setInterval(function() {
+    var ids = getCleanFavIds();
+
+    // مزامنة جميع مفاتيح التخزين ومتغير الصفحة الداخلي إن وجد
+    var jsonStr = JSON.stringify(ids);
+    if (localStorage.getItem('alrifai_favs') !== jsonStr) {
+      localStorage.setItem('alrifai_favs', jsonStr);
+    }
+    if (typeof favorites !== 'undefined' && Array.isArray(favorites)) {
+      favorites.length = 0;
+      ids.forEach(function(id) { favorites.push(isNaN(id) ? id : Number(id)); });
+    }
+
+    // تحديث الرقم داخل زر "❤️ المفضلة (X)" في الأعلى
+    document.querySelectorAll('button').forEach(function(btn) {
+      if (btn.textContent.indexOf('المفضلة') !== -1) {
+        btn.innerHTML = '❤️ المفضلة (' + ids.length + ')';
+        if (!btn.dataset.favFilterBound) {
+          btn.dataset.favFilterBound = '1';
+          btn.addEventListener('click', function() {
+            setTimeout(function() {
+              var currentIds = getCleanFavIds();
+              document.querySelectorAll('#productsGrid > div').forEach(function(card) {
+                var qtySpan = card.querySelector('[id^="qty-"]');
+                if (!qtySpan) return;
+                var pid = qtySpan.id.replace('qty-', '');
+                if (currentIds.indexOf(String(pid)) !== -1) {
+                  card.style.setProperty('display', 'flex', 'important');
+                } else {
+                  card.style.setProperty('display', 'none', 'important');
+                }
+              });
+            }, 80);
+          }, true);
+        }
+      } else if (btn.textContent.indexOf('الأحدث') !== -1 || btn.textContent.indexOf('الأرخص') !== -1 || btn.textContent.indexOf('الأعلى') !== -1) {
+        // إعادة إظهار جميع المنتجات عند الضغط على أزرار الفرز الأخرى
+        if (!btn.dataset.resetFavBound) {
+          btn.dataset.resetFavBound = '1';
+          btn.addEventListener('click', function() {
+            setTimeout(function() {
+              document.querySelectorAll('#productsGrid > div').forEach(function(card) {
+                card.style.setProperty('display', 'flex', 'important');
+              });
+            }, 80);
+          }, true);
+        }
+      }
+    });
+  }, 400);
+})();
+</script>
 
 </body>
 </html>
