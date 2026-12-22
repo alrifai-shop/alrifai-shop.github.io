@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة المنتجات v3 | الرفاعي أونلاين</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --line: #334155;
+      --gold: #facc15;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #4ade80;
+      --bad: #f87171;
+    }
+    * { box-sizing: border-box; font-family: system-ui, Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+    .login { max-width: 420px; margin: 70px auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
+    input, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: #0b1220; color: var(--text); }
+    button { padding: 10px 14px; border-radius: 8px; border: 0; background: var(--gold); color: #0f172a; font-weight: 700; cursor: pointer; }
+    button.ghost { background: #334155; color: var(--text); }
+    button.ok { background: rgba(74, 222, 128, .16); color: var(--ok); border: 1px solid rgba(74, 222, 128, .6); }
+    button.bad { background: rgba(248, 113, 113, .16); color: var(--bad); border: 1px solid rgba(248, 113, 113, .45); }
+    .hidden { display: none; }
+    .msg { margin-top: 10px; font-size: 13px; color: var(--gold); word-break: break-word; }
+    .thumb { width: 72px; height: 72px; object-fit: contain; background: #0b1220; border-radius: 8px; border: 1px solid var(--line); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: middle; }
+    th { color: var(--gold); }
+    .sale { font-size: 12px; color: var(--muted); }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="loginCard" class="card login">
+      <h2 style="margin:0 0 10px;">دخول الإدارة</h2>
+      <form id="loginForm">
+        <label>البريد الإلكتروني</label>
+        <input id="email" type="email" value="abodmohamdalrfae57@gmail.com" required />
+        <label>كلمة المرور</label>
+        <input id="password" type="password" required />
+        <button type="submit" style="width:100%;margin-top:14px;">دخول</button>
+      </form>
+      <div id="loginMsg" class="msg"></div>
+    </div>
+
+    <div id="panel" class="hidden">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <strong>لوحة المنتجات v3</strong>
+          <div id="who" style="font-size:12px;color:var(--muted);"></div>
+        </div>
+        <div class="row-actions">
+          <button id="reloadBtn" class="ghost" type="button">تحديث</button>
+          <button id="logoutBtn" class="bad" type="button">خروج</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="formTitle" style="margin:0 0 8px;">إضافة منتج</h3>
+        <form id="prodForm">
+          <input type="hidden" id="editId" />
+          <input type="hidden" id="imgData" />
+          <div class="grid">
+            <div>
+              <label>الاسم</label>
+              <input id="pName" required />
+            </div>
+            <div>
+              <label>القسم</label>
+              <input id="pCat" />
+            </div>
+            <div>
+              <label>السعر قبل الحسم</label>
+              <input id="pOld" type="number" step="0.01" />
+            </div>
+            <div>
+              <label>السعر بعد الحسم / الحالي</label>
+              <input id="pPrice" type="number" step="0.01" required />
+            </div>
+          </div>
+
+          <label>الوصف</label>
+          <textarea id="pDesc" rows="2"></textarea>
+
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;">
+            <button id="pickBtn" type="button" class="ghost">اختيار صورة من المعرض</button>
+            <input id="fileInput" type="file" accept="image/*" class="hidden" />
+            <img id="preview" class="thumb hidden" alt="معاينة" />
+            <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+              <input id="pStock" type="checkbox" checked style="width:auto;" />
+              متوفر (إلغاء التحديد = نفذت الكمية)
+            </label>
+          </div>
+
+          <div class="row-actions" style="margin-top:14px;">
+            <button id="saveBtn" type="submit">حفظ</button>
+            <button id="cancelBtn" type="button" class="ghost hidden">إلغاء التعديل</button>
+          </div>
+        </form>
+        <div id="msg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;">المنتجات</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الصورة</th>
+                <th>الاسم</th>
+                <th>القسم</th>
+                <th>السعر</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const URL_SB = "https://wedaxsdzbknwkobneyot.supabase.co";
+    const KEY_SB = "sb_publishable_Hp6huEnZ2cuF3ycMrusDBw_z-I0eIz2";
+    const TABLE = "products";
+    const sb = window.supabase.createClient(URL_SB, KEY_SB);
+
+    let items = [];
+    let cols = {
+      name: "name",
+      image: "image_url",
+      oldPrice: "old_price",
+      newPrice: "discount_price",
+      stock: "in_stock"
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function compress(file, maxSide = 800, q = 0.72) {
+      return new Promise((res, rej) => {
+        const reader = new FileReader();
+        reader.onerror = () => rej(new Error("تعذر قراءة الملف من الجهاز"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let { width: w, height: h } = img;
+            if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else if (h >= w && h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            res(c.toDataURL("image/jpeg", q));
+          };
+          img.onerror = () => rej(new Error("صيغة الصورة غير مدعومة، جرّب JPG أو PNG"));
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function detectCols(sample) {
+      if (!sample) return;
+      cols.name = "name" in sample ? "name" : ("title" in sample ? "title" : "name");
+      cols.image = "image_url" in sample ? "image_url" : ("image" in sample ? "image" : null);
+      cols.oldPrice = "old_price" in sample ? "old_price" : ("price_before" in sample ? "price_before" : null);
+      cols.newPrice = "discount_price" in sample ? "discount_price" : ("sale_price" in sample ? "sale_price" : null);
+      cols.stock = "in_stock" in sample ? "in_stock" : ("available" in sample ? "available" : null);
+    }
+
+    function resetForm() {
+      $("prodForm").reset();
+      $("editId").value = "";
+      $("imgData").value = "";
+      $("pStock").checked = true;
+      $("preview").src = "";
+      $("preview").classList.add("hidden");
+      $("cancelBtn").classList.add("hidden");
+      $("formTitle").textContent = "إضافة منتج";
+    }
+
+    async function loadItems() {
+      const { data, error } = await sb.from(TABLE).select("*").order("id", { ascending: false });
+      if (error) { $("msg").textContent = error.message; return; }
+      items = data || [];
+      if (items[0]) detectCols(items[0]);
+      render();
+    }
+
+    function render() {
+      if (!items.length) {
+        $("tbody").innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد منتجات</td></tr>';
+        return;
+      }
+      $("tbody").innerHTML = items.map((p) => {
+        const name = p[cols.name] || p.name || p.title || "-";
+        const img = (cols.image && p[cols.image]) || p.image_url || "";
+        const oldP = cols.oldPrice ? p[cols.oldPrice] : null;
+        const newP = cols.newPrice ? p[cols.newPrice] : null;
+        const ok = cols.stock ? p[cols.stock] !== false : true;
+        return `
+          <tr>
+            <td>${img ? `<img src="${img}" class="thumb" />` : "-"}</td>
+            <td>${name}</td>
+            <td>${p.category || "-"}</td>
+            <td>
+              <div>${newP ?? p.price ?? "-"}</div>
+              ${oldP ? `<div class="sale">قبل: <del>${oldP}</del></div>` : ""}
+            </td>
+            <td>
+              <button class="${ok ? "ok" : "bad"}" type="button" onclick="toggleStock('${p.id}')">
+                ${ok ? "متوفر" : "نفذت الكمية"}
+              </button>
+            </td>
+            <td class="row-actions">
+              <button class="ghost" type="button" onclick="startEdit('${p.id}')">تعديل</button>
+              <button class="bad" type="button" onclick="delItem('${p.id}')">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.startEdit = function (id) {
+      const p = items.find((x) => String(x.id) === String(id));
+      if (!p) return;
+      $("editId").value = p.id;
+      $("pName").value = p[cols.name] || p.name || p.title || "";
+      $("pCat").value = p.category || "";
+      $("pOld").value = (cols.oldPrice && p[cols.oldPrice]) || "";
+      $("pPrice").value = (cols.newPrice && p[cols.newPrice]) ?? p.price ?? "";
+      $("pDesc").value = p.description || "";
+      $("pStock").checked = cols.stock ? p[cols.stock] !== false : true;
+
+      const img = (cols.image && p[cols.image]) || p.image_url || "";
+      $("imgData").value = img;
+      if (img) {
+        $("preview").src = img;
+        $("preview").classList.remove("hidden");
+      } else {
+        $("preview").src = "";
+        $("preview").classList.add("hidden");
+      }
+
+      $("cancelBtn").classList.remove("hidden");
+      $("formTitle").textContent = "تعديل منتج";
+      $("msg").textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.toggleStock = async function (id) {
+      if (!cols.stock) { $("msg").textContent = "عمود التوفر غير موجود في الجدول"; return; }
+      const p = items.find((x) => String(x.id) === String(id));
+      if (!p) return;
+      const next = !(p[cols.stock] !== false);
+      const { error } = await sb.from(TABLE).update({ [cols.stock]: next }).eq("id", id);
+      if (error) { $("msg").textContent = error.message; return; }
+      await loadItems();
+    };
+
+    window.delItem = async function (id) {
+      if (!confirm("حذف المنتج؟")) return;
+      const { error } = await sb.from(TABLE).delete().eq("id", id);
+      if (error) { $("msg").textContent = error.message; return; }
+      await loadItems();
+    };
+
+    $("pickBtn").addEventListener("click", () => {
+      $("fileInput").value = "";
+      $("fileInput").click();
+    });
+
+    $("fileInput").addEventListener("change", async () => {
+      const f = $("fileInput").files && $("fileInput").files[0];
+      if (!f) return;
+      try {
+        $("msg").textContent = "جاري ضغط الصورة...";
+        const dataUrl = await compress(f);
+        $("imgData").value = dataUrl;
+        $("preview").src = dataUrl;
+        $("preview").classList.remove("hidden");
+        $("msg").textContent = "تمت إضافة الصورة للمعاينة، اضغط حفظ لتطبيقها";
+      } catch (err) {
+        $("msg").textContent = err.message || "فشل تحميل الصورة";
+      }
+    });
+
+    $("cancelBtn").addEventListener("click", resetForm);
+    $("reloadBtn").addEventListener("click", loadItems);
+    $("logoutBtn").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      location.reload();
+    });
+
+    $("prodForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = $("editId").value;
+      const oldVal = parseFloat($("pOld").value);
+      const priceVal = parseFloat($("pPrice").value);
+      const payload = {
+        [cols.name]: $("pName").value.trim(),
+        category: $("pCat").value.trim() || null,
+        price: priceVal,
+        description: $("pDesc").value.trim() || null
+      };
+      if (cols.oldPrice) payload[cols.oldPrice] = Number.isNaN(oldVal) ? null : oldVal;
+      if (cols.newPrice) payload[cols.newPrice] = priceVal;
+      if (cols.stock) payload[cols.stock] = $("pStock").checked;
+      if (cols.image && $("imgData").value) payload[cols.image] = $("imgData").value;
+
+      const q = editId
+        ? sb.from(TABLE).update(payload).eq("id", editId)
+        : sb.from(TABLE).insert([payload]);
+
+      const { error } = await q;
+      if (error) { $("msg").textContent = error.message; return; }
+      $("msg").textContent = editId ? "تم التعديل وحفظ الصورة/البيانات" : "تمت الإضافة";
+      resetForm();
+      await loadItems();
+    });
+
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: $("email").value.trim(),
+        password: $("password").value
+      });
+      if (error) { $("loginMsg").textContent = error.message; return; }
+      $("loginCard").classList.add("hidden");
+      $("panel").classList.remove("hidden");
+      $("who").textContent = data.user.email;
+      await loadItems();
+    });
+
+    (async () => {
+      const { data } = await sb.auth.getSession();
+      if (data && data.session) {
+        $("loginCard").classList.add("hidden");
+        $("panel").classList.remove("hidden");
+        $("who").textContent = data.session.user.email;
+        await loadItems();
+      }
+    })();
+  </script>
+</body>
+</html>
