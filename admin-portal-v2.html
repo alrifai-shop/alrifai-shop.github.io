@@ -377,5 +377,249 @@
 
     checkSession();
   </script>
+<!-- إضافات لوحة الإدارة بدون لاق -->
+<style>
+  #addon-bar {
+    margin: 14px 0;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  #addon-gallery-input { display: none; }
+  .addon-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #facc15;
+    background: #facc15;
+    color: #0f172a;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .addon-btn.ghost {
+    background: #0f172a;
+    color: #f8fafc;
+    border-color: #475569;
+  }
+  .addon-btn.stock-out {
+    background: rgba(248, 113, 113, 0.18);
+    color: #f87171;
+    border-color: rgba(248, 113, 113, 0.45);
+  }
+  .addon-btn.stock-ok {
+    background: rgba(74, 222, 128, 0.16);
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.4);
+  }
+  #addon-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 16px;
+  }
+  #addon-modal.open { display: flex; }
+  #addon-modal-card {
+    width: 100%;
+    max-width: 460px;
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 14px;
+    padding: 18px;
+    color: #f8fafc;
+  }
+  #addon-modal-card input,
+  #addon-modal-card textarea {
+    width: 100%;
+    margin: 6px 0 12px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #f8fafc;
+  }
+</style>
+
+<div id="addon-bar">
+  <button type="button" class="addon-btn ghost" id="addon-pick-photo">اختيار صورة من المعرض (مضغوطة)</button>
+  <input type="file" id="addon-gallery-input" accept="image/*" />
+  <span id="addon-status" style="font-size:13px;color:#94a3b8;">جاهز</span>
+</div>
+
+<div id="addon-modal" aria-hidden="true">
+  <div id="addon-modal-card">
+    <h3 style="margin:0 0 10px;">تعديل المنتج</h3>
+    <input type="hidden" id="m-id" />
+    <label>الاسم</label>
+    <input type="text" id="m-name" />
+    <label>السعر</label>
+    <input type="number" step="0.01" id="m-price" />
+    <label>القسم</label>
+    <input type="text" id="m-category" />
+    <label>الوصف</label>
+    <textarea id="m-desc" rows="2"></textarea>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+      <input type="checkbox" id="m-stock" style="width:auto;margin:0;" />
+      متوفر (إلغاء التحديد = نفذت الكمية)
+    </label>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button type="button" class="addon-btn" id="m-save" style="flex:1;">حفظ التعديل</button>
+      <button type="button" class="addon-btn ghost" id="m-close">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const tableName = (typeof PRODUCTS_TABLE !== "undefined") ? PRODUCTS_TABLE : "products";
+  const client = window.sb || (window.supabase && window.supabase.createClient ? null : null);
+  if (!client) return;
+
+  const statusEl = document.getElementById("addon-status");
+  const fileInput = document.getElementById("addon-gallery-input");
+  const modal = document.getElementById("addon-modal");
+
+  // ضغط صورة المعرض لتفادي الثقل واللاق
+  function compressImage(file, maxSide = 900, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        let { width, height } = img;
+        if (width > height && width > maxSide) {
+          height = Math.round((height * maxSide) / width);
+          width = maxSide;
+        } else if (height >= width && height > maxSide) {
+          width = Math.round((width * maxSide) / height);
+          height = maxSide;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  document.getElementById("addon-pick-photo").addEventListener("click", () => fileInput.click());
+
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    statusEl.textContent = "جاري ضغط الصورة...";
+    try {
+      const dataUrl = await compressImage(file);
+      const urlField = document.getElementById("p-image") || document.querySelector('input[type="url"]');
+      if (urlField) {
+        urlField.value = dataUrl;
+        urlField.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      statusEl.textContent = "تم تجهيز الصورة من المعرض بدون لاق";
+    } catch {
+      statusEl.textContent = "تعذّر قراءة الصورة";
+    }
+  });
+
+  // حقن أزرار التعديل وحالة الكمية في الجدول دون إعادة بناء الصفحة بالكامل
+  function enhanceRows() {
+    const tbody = document.getElementById("products-body");
+    if (!tbody) return;
+    tbody.querySelectorAll("tr").forEach((tr) => {
+      if (tr.dataset.enhanced === "1") return;
+      const delBtn = tr.querySelector('button[onclick*="deleteProduct"]');
+      if (!delBtn) return;
+      const match = delBtn.getAttribute("onclick").match(/deleteProduct\(['"]?([^'")]+)['"]?\)/);
+      if (!match) return;
+      const id = match[1];
+      tr.dataset.enhanced = "1";
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "addon-btn ghost";
+      editBtn.style.marginInlineStart = "6px";
+      editBtn.textContent = "تعديل";
+      editBtn.addEventListener("click", () => openEditModal(id, tr));
+
+      const stockBtn = document.createElement("button");
+      stockBtn.type = "button";
+      stockBtn.className = "addon-btn stock-ok";
+      stockBtn.style.marginInlineStart = "6px";
+      stockBtn.textContent = "نفذت الكمية";
+      stockBtn.addEventListener("click", async () => {
+        const nextStock = stockBtn.dataset.stock === "false";
+        const { error } = await client.from(tableName).update({ in_stock: nextStock }).eq("id", id);
+        if (!error) {
+          stockBtn.dataset.stock = String(nextStock);
+          stockBtn.textContent = nextStock ? "نفذت الكمية" : "متوفر";
+          stockBtn.className = "addon-btn " + (nextStock ? "stock-ok" : "stock-out");
+          statusEl.textContent = nextStock ? "تمت إعادته إلى متوفر" : "تم تحديده كـ نفذت الكمية";
+        }
+      });
+      stockBtn.dataset.stock = "true";
+
+      delBtn.parentElement.appendChild(editBtn);
+      delBtn.parentElement.appendChild(stockBtn);
+    });
+  }
+
+  async function openEditModal(id, tr) {
+    const cells = tr.querySelectorAll("td");
+    document.getElementById("m-id").value = id;
+    document.getElementById("m-name").value = (cells[0] && cells[0].textContent.trim()) || "";
+    document.getElementById("m-category").value = (cells[1] && cells[1].textContent.trim()) || "";
+    const priceText = ((cells[2] && cells[2].textContent) || "").replace(/[^\d.]/g, "");
+    document.getElementById("m-price").value = priceText;
+
+    const { data } = await client.from(tableName).select("description,in_stock").eq("id", id).maybeSingle();
+    document.getElementById("m-desc").value = (data && data.description) || "";
+    document.getElementById("m-stock").checked = data ? data.in_stock !== false : true;
+
+    modal.classList.add("open");
+  }
+
+  document.getElementById("m-close").addEventListener("click", () => modal.classList.remove("open"));
+
+  document.getElementById("m-save").addEventListener("click", async () => {
+    const id = document.getElementById("m-id").value;
+    const payload = {
+      name: document.getElementById("m-name").value.trim(),
+      price: parseFloat(document.getElementById("m-price").value),
+      category: document.getElementById("m-category").value.trim() || null,
+      description: document.getElementById("m-desc").value.trim() || null,
+      in_stock: document.getElementById("m-stock").checked
+    };
+    const { error } = await client.from(tableName).update(payload).eq("id", id);
+    if (!error) {
+      modal.classList.remove("open");
+      statusEl.textContent = "تم حفظ التعديل";
+      if (typeof loadProducts === "function") loadProducts();
+    } else {
+      statusEl.textContent = "خطأ: " + error.message;
+    }
+  });
+
+  const tbody = document.getElementById("products-body");
+  if (tbody) {
+    new MutationObserver(enhanceRows).observe(tbody, { childList: true, subtree: true });
+    enhanceRows();
+  }
+})();
+</script>
+
+  
 </body>
+
+ 
+
 </html>
