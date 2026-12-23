@@ -95,7 +95,7 @@
 
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;">
             <button id="pickBtn" type="button" class="ghost">اختيار صورة من المعرض (بدون ضغط)</button>
-            <input id="fileInput" type="file" accept="image/*" class="hidden" />
+            <input id="fileInput" type="file" accept="image/*,*/*" class="hidden" />
             <img id="preview" class="thumb hidden" alt="معاينة" />
             <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
               <input id="pStock" type="checkbox" checked style="width:auto;" />
@@ -270,31 +270,42 @@
     };
 
     async function uploadOriginalImage(file) {
-      const maxMb = 12;
-      if (file.size > maxMb * 1024 * 1024) {
-        throw new Error(`حجم الصورة كبير (${(file.size / 1048576).toFixed(1)}MB). اختر صورة أقل من ${maxMb}MB أو فعّل الشبكة.`);
-      }
-
-      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const rawExt = (file.name && file.name.includes("."))
+        ? file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "")
+        : "";
+      const mimeExt = (file.type && file.type.includes("/"))
+        ? file.type.split("/")[1].toLowerCase().replace(/[^a-z0-9]/g, "")
+        : "";
+      const ext = rawExt || mimeExt || "bin";
       const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
-      const uploadPromise = sb.storage
-        .from(BUCKET)
-        .upload(path, file, {
-          cacheControl: "3600",
-          upsert: false,
-          contentType: file.type || "image/jpeg"
-        });
+      const options = { cacheControl: "3600", upsert: true };
+      if (file.type) options.contentType = file.type;
 
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("انتهت مهلة الرفع (35 ثانية) — تحقق من الإنترنت أو حجم الصورة")), 35000)
-      );
+      let lastErr = null;
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        $("msg").textContent = attempt === 1
+          ? `جاري رفع الصورة الأصلية (${(file.size / 1048576).toFixed(2)} MB)...`
+          : "إعادة محاولة رفع الصورة الأصلية...";
 
-      const { error: upErr } = await Promise.race([uploadPromise, timeoutPromise]);
-      if (upErr) throw new Error("فشل رفع الصورة: " + upErr.message);
+        const uploadPromise = sb.storage.from(BUCKET).upload(path, file, options);
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("انتهت مهلة الرفع (60 ثانية)")), 60000)
+        );
 
-      const { data } = sb.storage.from(BUCKET).getPublicUrl(path);
-      return data.publicUrl;
+        try {
+          const { error: upErr } = await Promise.race([uploadPromise, timeoutPromise]);
+          if (!upErr) {
+            const { data } = sb.storage.from(BUCKET).getPublicUrl(path);
+            return data.publicUrl;
+          }
+          lastErr = upErr.message;
+        } catch (e) {
+          lastErr = e.message || "خطأ في الاتصال";
+        }
+      }
+
+      throw new Error("فشل رفع الصورة بعد المحاولة: " + lastErr);
     }
 
     $("pickBtn").addEventListener("click", () => {
@@ -330,7 +341,6 @@
 
         let imageUrl = $("currentImgUrl").value || null;
         if (selectedFile) {
-          $("msg").textContent = "جاري رفع الصورة الأصلية كاملة...";
           imageUrl = await uploadOriginalImage(selectedFile);
         }
 
@@ -387,4 +397,3 @@
   </script>
 </body>
 </html>
-
