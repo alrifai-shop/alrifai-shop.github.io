@@ -4445,6 +4445,69 @@ window.fastToggleStock = async function(id, status) {
 </script>
 
 
+/* تحسين وإصلاح عرض صور منتجات الرفاعي أونلاين */
+(function () {
+  function fixProductImages() {
+    const cards = document.querySelectorAll("#productsGrid .scope > div");
+
+    cards.forEach(card => {
+      const idElement = card.querySelector('[id^="qty-"]');
+      if (!idElement) return;
+
+      const productId = idElement.id.replace("qty-", "");
+      const product = window.mapById?.get(String(productId));
+
+      if (!product) return;
+
+      const imageUrl =
+        product.photo ||
+        product.image_url ||
+        product.image ||
+        product.photo_url ||
+        product.img ||
+        product.imageUrl;
+
+      if (!imageUrl) return;
+
+      const circle = Array.from(card.querySelectorAll("div"))
+        .find(el => {
+          const s = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          return r.width >= 70 &&
+            r.height >= 70 &&
+            Math.abs(r.width - r.height) < 30 &&
+            (s.borderRadius.includes("50%") ||
+             parseFloat(s.borderRadius) >= 40);
+        });
+
+      if (!circle) return;
+
+      let img = circle.querySelector(".extra-product-photo");
+
+      if (!img) {
+        img = document.createElement("img");
+        img.className = "extra-product-photo";
+        circle.prepend(img);
+      }
+
+      img.src = imageUrl;
+      img.alt = product.name || product.title || "صورة المنتج";
+      img.style.cssText =
+        "position:absolute;inset:0;width:100%;height:100%;" +
+        "object-fit:cover;border-radius:50%;z-index:1;display:block;";
+    });
+  }
+
+  fixProductImages();
+  window.addEventListener("load", fixProductImages);
+
+  const observer = new MutationObserver(fixProductImages);
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+})();
+
 </body>
 </html>
 
