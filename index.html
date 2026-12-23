@@ -291,56 +291,84 @@ header p{color:#c7b98f;font-size:13px;margin:4px 0}
 
 <script>
 'use strict';
-
 const SUPABASE_URL = 'https://wedaxsdzbknwkobneyot.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2';
 const WHATSAPP_NUMBER = '963981701038';
 const TAGS = ['🔥 الأكثر طلباً', '✨ وصل حديثاً', '⚡ كمية محدودة'];
-
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-
-let allProducts = [];
-let quantities = {};
-let favList = JSON.parse(localStorage.getItem('alrifai_favs') || '[]');
-let alrifaiCart = JSON.parse(localStorage.getItem('alrifai_cart') || '[]');
-let showingFavsOnly = false;
-let currentSort = 'default';
-
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
-
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pickImg = p => (p && (p.image_url || p.photo || p.image || p.photo_url || p.img || p.imageUrl)) || '';
 const numPrice = v => Number(String(v ?? 0).replace(/[^0-9.]/g, '')) || 0;
 
-function showToast(title, sub='', icon='✓', duration=2200) {
-  $('toast-title').textContent = title;
-  $('toast-icon').textContent = icon;
-  const subEl = $('toast-sub');
-  if (sub) { subEl.textContent = sub; subEl.style.display = 'block'; }
-  else subEl.style.display = 'none';
-  $('alrifai-toast').classList.add('show');
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => $('alrifai-toast').classList.remove('show'), duration);
-}
+let db = null, allProducts = [], quantities = {}, showingFavsOnly = false, currentSort = 'default';
+let favList = JSON.parse(localStorage.getItem('alrifai_favs') || '[]');
+let alrifaiCart = JSON.parse(localStorage.getItem('alrifai_cart') || '[]');
 
-function priceHTML(price, oldPrice, qty) {
-  const total = price * qty;
-  const oldTotal = oldPrice * qty;
-  const discount = (oldPrice > price)
-    ? `<span class="old-price">${oldTotal.toLocaleString('en-US')}</span><span class="disc-badge">خصم</span>`
-    : '';
-  return `${total.toLocaleString('en-US')} ل.س ${discount}`;
-}
+function setStatus(msg, err=false){ if($('connectionStatus')){ $('connectionStatus').textContent = msg; $('connectionStatus').style.color = err ? '#ff8585' : '#e5c975'; } }
+function showToast(title, sub='', icon='✓'){ if(!$('alrifai-toast')) return; $('toast-title').textContent = title; $('toast-icon').textContent = icon; $('toast-sub').textContent = sub; $('toast-sub').style.display = sub ? 'block' : 'none'; $('alrifai-toast').classList.add('show'); clearTimeout(window._t); window._t = setTimeout(() => $('alrifai-toast').classList.remove('show'), 2200); }
+function priceHTML(p, o, q){ return `${(p*q).toLocaleString('en-US')} ل.س` + (o > p ? ` <span class="old-price">${(o*q).toLocaleString('en-US')}</span><span class="disc-badge">خصم</span>` : ''); }
 
-async function loadProducts() {
-  $('loader').style.display = 'block';
-  try {
+async function loadProducts(){
+  if($('loader')) $('loader').style.display = 'block';
+  try{
+    if(!window.supabase) throw new Error('مكتبة Supabase لم تُحمّل');
+    if(!db) db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let res = await db.from('products').select('*').order('created_at', { ascending: false });
-    if (res.error) res = await db.from('products').select('*').order('id', { ascending: false });
-    if (res.error) throw res.error;
-
+    if(res.error) res = await db.from('products').select('*').order('id', { ascending: false });
+    if(res.error) throw new Error(res.error.message);
     allProducts = res.data || [];
     applyFilters();
+    setStatus(`تم الاتصال بالمتجر بنجاح ✓ (${allProducts.length} منتج)`);
+  }catch(e){
+    setStatus('تعذر تحميل المنتجات: ' + e.message, true);
+    if($('productsGrid')) $('productsGrid').innerHTML = '<p style="color:#ff8585">تعذر تحميل المنتجات حالياً.</p>';
+  }finally{
+    if($('loader')) $('loader').style.display = 'none';
+  }
+}
+
+function applyFilters(){
+  const q = ($('alrifai-search')?.value || '').trim().toLowerCase();
+  let list = [...allProducts];
+  if(showingFavsOnly) list = list.filter(p => favList.includes(String(p.id)));
+  if(q) list = list.filter(p => String(p.name||'').toLowerCase().includes(q) || String(p.description||'').toLowerCase().includes(q));
+  if(currentSort === 'low') list.sort((a,b) => numPrice(a.price) - numPrice(b.price));
+  if(currentSort === 'high') list.sort((a,b) => numPrice(b.price) - numPrice(a.price));
+  renderProducts(list);
+}
+
+function renderProducts(list){
+  if($('fav-count-num')) $('fav-count-num').textContent = favList.length;
+  const grid = $('productsGrid');
+  if(!grid) return;
+  if(!list.length){ grid.innerHTML = '<p style="color:#aaa">لا توجد منتجات مطابقة حالياً.</p>'; return; }
+  grid.innerHTML = list.map((p, i) => {
+    const id = String(p.id), price = numPrice(p.price), oldPrice = numPrice(p.old_price), qty = quantities[id] || 1, imgUrl = pickImg(p), out = p.in_stock === false;
+    return `<div class="product-card" style="${out?'opacity:.7':''}"><div class="smart-tag">${TAGS[i%TAGS.length]}</div><button type="button" class="fav-btn" onclick="toggleFav('${esc(id)}',this)">${favList.includes(id)?'❤️':'🤍'}</button><div class="product-img-wrap">${imgUrl?`<img src="${esc(imgUrl)}" class="product-img" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`:''}<div style="display:${imgUrl?'none':'flex'};color:#d4af37;font-weight:800;padding:12px;text-align:center">${esc(p.name)}</div></div><div class="product-body">${out?'<div style="background:#7f1d1d;color:#fecaca;text-align:center;padding:4px;border-radius:7px;font-size:11px;font-weight:bold;margin-bottom:6px">❌ نفدت الكمية مؤقتاً</div>':''}<div class="product-cat">${esc(p.category||'الرفاعي أونلاين')}</div><div class="product-name">${esc(p.name)}</div><div class="product-desc">${esc(p.description||'')}</div><div class="qty-box"><span>الكمية:</span><div style="display:flex;align-items:center;gap:10px"><button type="button" onclick="changeQty('${esc(id)}',-1)">-</button><span id="qty-${esc(id)}">${qty}</span><button type="button" onclick="changeQty('${esc(id)}',1)">+</button></div></div><div class="product-footer"><div class="product-price" id="total-${esc(id)}">${priceHTML(price,oldPrice,qty)}</div><button type="button" class="btn-add" onclick="addToCart('${esc(id)}')">🛒 إضافة إلى السلة</button><button type="button" class="btn-sub" onclick="askDetails('${esc(p.name)}')">💬 تفاصيل أكثر (واتساب)</button><button type="button" class="btn-consult" onclick="shareFriend('${esc(p.name)}')">👥 شاور صديقك</button></div></div></div>`;
+  }).join('');
+}
+
+function changeQty(id, d){ quantities[id] = Math.max(1,(quantities[id]||1)+d); const p = allProducts.find(x=>String(x.id)===String(id)); if(!p) return; $('qty-'+id).textContent = quantities[id]; $('total-'+id).innerHTML = priceHTML(numPrice(p.price),numPrice(p.old_price),quantities[id]); }
+function toggleFav(id, btn){ id=String(id); favList = favList.includes(id)?favList.filter(x=>x!==id):[...favList,id]; localStorage.setItem('alrifai_favs',JSON.stringify(favList)); btn.textContent = favList.includes(id)?'❤️':'🤍'; if($('fav-count-num')) $('fav-count-num').textContent = favList.length; if(showingFavsOnly) applyFilters(); }
+function addToCart(id){ const p = allProducts.find(x=>String(x.id)===String(id)); if(!p) return; const qty=quantities[id]||1, price=numPrice(p.price), ex=alrifaiCart.find(i=>String(i.id)===String(id)); if(ex) ex.qty+=qty; else alrifaiCart.push({id:p.id,name:p.name,price,qty}); saveCart(); showToast('تمت الإضافة بنجاح',p.name,'✓'); }
+function changeCartQty(i, d){ alrifaiCart[i].qty+=d; if(alrifaiCart[i].qty<=0) alrifaiCart.splice(i,1); saveCart(); }
+function clearAlrifaiCart(){ alrifaiCart=[]; saveCart(); }
+function saveCart(){ localStorage.setItem('alrifai_cart',JSON.stringify(alrifaiCart)); renderCartUI(); }
+function renderCartUI(){ if($('alrifai-cart-count')) $('alrifai-cart-count').textContent = alrifaiCart.reduce((s,i)=>s+i.qty,0); const box=$('alrifai-cart-items'); if(!box) return; if(!alrifaiCart.length){ box.innerHTML='<p style="text-align:center;color:#888">السلة فارغة حالياً.</p>'; if($('alrifai-cart-total')) $('alrifai-cart-total').textContent=''; return; } let t=0; box.innerHTML = alrifaiCart.map((it,i)=>{ t+=it.price*it.qty; return `<div class="cart-item"><div><b>${esc(it.name)}</b><div style="font-size:13px;color:#d4af37">${it.price.toLocaleString('en-US')} ل.س × ${it.qty}</div></div><div style="display:flex;align-items:center;gap:6px"><button type="button" onclick="changeCartQty(${i},1)" style="width:28px;height:28px;border-radius:50%;background:#d4af37;color:#000;border:0;font-weight:bold">+</button><span>${it.qty}</span><button type="button" onclick="changeCartQty(${i},-1)" style="width:28px;height:28px;border-radius:50%;background:#d4af37;color:#000;border:0;font-weight:bold">-</button></div></div>`; }).join(''); if($('alrifai-cart-total')) $('alrifai-cart-total').textContent = 'المجموع النهائي: '+t.toLocaleString('en-US')+' ل.س'; }
+function toggleAlrifaiCart(){ const m=$('alrifai-cart-modal'); if(m) m.style.display = m.style.display==='flex'?'none':'flex'; }
+function askDetails(n){ window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('مرحباً الرفاعي أونلاين، أود معرفة تفاصيل أكثر عن المنتج: *'+n+'*')}`,'_blank'); }
+function shareFriend(n){ window.open(`https://wa.me/?text=${encodeURIComponent('شو رأيك بهذا المنتج من متجر الرفاعي أونلاين؟ 😍\n*'+n+'*\n'+location.origin+location.pathname)}`,'_blank'); }
+function sendAlrifaiWhatsApp(){ if(!alrifaiCart.length) return showToast('السلة فارغة','اختر منتجاً أولاً','🛒'); const name=$('cust-name').value.trim(), addr=$('cust-address').value.trim(), notes=$('cust-notes').value.trim(); if(!name||!addr) return showToast('تنبيه','أدخل الاسم والمنطقة/الهاتف','⚠️'); let t=0, msg=`مرحباً الرفاعي أونلاين، أرغب بطلب السلة التالية 🛍️:\n\n*الاسم:* ${name}\n*المنطقة/الهاتف:* ${addr}\n`+(notes?`*ملاحظات:* ${notes}\n`:'')+'\n*المنتجات:*\n'; alrifaiCart.forEach((it,i)=>{ const s=it.price*it.qty; t+=s; msg+=`${i+1}. ${it.name} | العدد: ${it.qty} | السعر: ${s.toLocaleString('en-US')} ل.س\n`; }); msg+=`\n*المجموع النهائي:* ${t.toLocaleString('en-US')} ل.س`; window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank'); }
+
+$('alrifai-search')?.addEventListener('input', applyFilters);
+document.querySelectorAll('#alrifai-sort-bar .sort-pill[data-sort]').forEach(btn=>btn.addEventListener('click',()=>{ document.querySelectorAll('#alrifai-sort-bar .sort-pill[data-sort]').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); currentSort=btn.dataset.sort; applyFilters(); }));
+$('alrifai-fav-filter-btn')?.addEventListener('click',function(){ showingFavsOnly=!showingFavsOnly; this.classList.toggle('active',showingFavsOnly); applyFilters(); });
+window.addEventListener('scroll',()=>$('alrifai-back-top')?.classList.toggle('visible',window.scrollY>350));
+
+renderCartUI();
+loadProducts();
+</script>
+</body>
+</html>
+
     $('loader').style.display = 'none';$('connectionStatus').textContent =
