@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إدارة المنتجات v4 | الرفاعي أونلاين</title>
+  <title>غرفة الإدارة v4 | الرفاعي أونلاين</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -25,6 +25,7 @@
     label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
     input, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: #0b1220; color: var(--text); }
     button { padding: 10px 14px; border-radius: 8px; border: 0; background: var(--gold); color: #0f172a; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
     button.ghost { background: #334155; color: var(--text); }
     button.ok { background: rgba(74, 222, 128, .16); color: var(--ok); border: 1px solid rgba(74, 222, 128, .6); }
     button.bad { background: rgba(248, 113, 113, .16); color: var(--bad); border: 1px solid rgba(248, 113, 113, .45); }
@@ -56,7 +57,7 @@
     <div id="panel" class="hidden">
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
         <div>
-          <strong>لوحة المنتجات v4</strong>
+          <strong>غرفة الإدارة v4</strong>
           <div id="who" style="font-size:12px;color:var(--muted);"></div>
         </div>
         <div class="row-actions">
@@ -269,11 +270,15 @@
     };
 
     async function uploadOriginalImage(file) {
-      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-      const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const path = `products/${fileName}`;
+      const maxMb = 12;
+      if (file.size > maxMb * 1024 * 1024) {
+        throw new Error(`حجم الصورة كبير (${(file.size / 1048576).toFixed(1)}MB). اختر صورة أقل من ${maxMb}MB أو فعّل الشبكة.`);
+      }
 
-      const { error: upErr } = await sb.storage
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+      const uploadPromise = sb.storage
         .from(BUCKET)
         .upload(path, file, {
           cacheControl: "3600",
@@ -281,7 +286,12 @@
           contentType: file.type || "image/jpeg"
         });
 
-      if (upErr) throw new Error("فشل رفع الصورة إلى التخزين: " + upErr.message);
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("انتهت مهلة الرفع (35 ثانية) — تحقق من الإنترنت أو حجم الصورة")), 35000)
+      );
+
+      const { error: upErr } = await Promise.race([uploadPromise, timeoutPromise]);
+      if (upErr) throw new Error("فشل رفع الصورة: " + upErr.message);
 
       const { data } = sb.storage.from(BUCKET).getPublicUrl(path);
       return data.publicUrl;
@@ -377,3 +387,4 @@
   </script>
 </body>
 </html>
+
