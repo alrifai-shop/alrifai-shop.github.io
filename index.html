@@ -4355,6 +4355,91 @@ window.fastToggleStock = async function(id, status) {
   }, 400);
 })();
 </script>
+<script>
+(() => {
+  const SB_URL = "https://wedaxsdzbknwkobneyot.supabase.co";
+  const SB_KEY = "sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2";
+  let mapById = new Map();
+  let mapByName = new Map();
+
+  const pickImg = (p) => (p && (p.image_url || p.image || p.photo_url || p.img || p.imageUrl)) || "";
+
+  async function fetchProductsMap() {
+    try {
+      const res = await fetch(`${SB_URL}/rest/v1/products?select=*`, {
+        headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      mapById = new Map();
+      mapByName = new Map();
+      (rows || []).forEach((p) => {
+        if (p.id != null) mapById.set(String(p.id), p);
+        const nm = (p.name || p.title || "").trim();
+        if (nm) mapByName.set(nm, p);
+      });
+      paintCards();
+    } catch (_) {}
+  }
+
+  function paintCards() {
+    const grid = document.getElementById("productsGrid");
+    if (!grid) return;
+
+    grid.querySelectorAll(":scope > div").forEach((card) => {
+      const qtyEl = card.querySelector('[id^="qty-"]');
+      const pid = qtyEl ? qtyEl.id.replace("qty-", "") : "";
+      let prod = pid ? mapById.get(String(pid)) : null;
+
+      if (!prod) {
+        const texts = Array.from(card.querySelectorAll("h1,h2,h3,h4,p,div,span"))
+          .map((el) => el.textContent.trim())
+          .filter(Boolean);
+        for (const t of texts) {
+          if (mapByName.has(t)) { prod = mapByName.get(t); break; }
+        }
+      }
+
+      const url = pickImg(prod);
+      if (!url) return;
+
+      const targets = Array.from(card.querySelectorAll("div, a, span")).filter((el) => {
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        const isCircle = parseFloat(cs.borderRadius) >= 40 || cs.borderRadius.includes("50%");
+        return r.width >= 55 && r.height >= 55 && Math.abs(r.width - r.height) < 35 && (isCircle || el.querySelector("img"));
+      });
+
+      const circle = targets[0] || card.querySelector("img")?.parentElement;
+      if (!circle) return;
+
+      circle.style.overflow = "hidden";
+      circle.style.position = "relative";
+
+      let img = circle.querySelector("img.force-prod-img");
+      if (!img) {
+        img = document.createElement("img");
+        img.className = "force-prod-img";
+        circle.prepend(img);
+      }
+      if (img.src !== url) img.src = url;
+      img.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;z-index:2;display:block;";
+
+      circle.querySelectorAll(":scope > :not(img.force-prod-img)").forEach((child) => {
+        if (!child.closest("button")) child.style.display = "none";
+      });
+    });
+  }
+
+  const obs = new MutationObserver(() => paintCards());
+  window.addEventListener("DOMContentLoaded", () => {
+    fetchProductsMap();
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+  fetchProductsMap();
+  setInterval(paintCards, 1500);
+})();
+</script>
 
 </body>
 </html>
