@@ -4403,14 +4403,15 @@ window.fastToggleStock = async function(id, status) {
       const url = pickImg(prod);
       if (!url) return;
 
-      const targets = Array.from(card.querySelectorAll("div, a, span")).filter((el) => {
+      const circles = Array.from(card.querySelectorAll("div, a")).filter((el) => {
+        if (el.closest("button") || el.querySelector('[id^="qty-"]')) return false;
         const r = el.getBoundingClientRect();
         const cs = getComputedStyle(el);
         const isCircle = parseFloat(cs.borderRadius) >= 40 || cs.borderRadius.includes("50%");
-        return r.width >= 55 && r.height >= 55 && Math.abs(r.width - r.height) < 35 && (isCircle || el.querySelector("img"));
+        return r.width >= 70 && r.height >= 70 && Math.abs(r.width - r.height) < 30 && isCircle;
       });
 
-      const circle = targets[0] || card.querySelector("img")?.parentElement;
+      const circle = circles[0];
       if (!circle) return;
 
       circle.style.overflow = "hidden";
@@ -4423,10 +4424,12 @@ window.fastToggleStock = async function(id, status) {
         circle.prepend(img);
       }
       if (img.src !== url) img.src = url;
-      img.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;z-index:2;display:block;";
+      img.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;z-index:1;display:block;";
 
       circle.querySelectorAll(":scope > :not(img.force-prod-img)").forEach((child) => {
-        if (!child.closest("button")) child.style.display = "none";
+        const isWa = child.querySelector('a[href*="wa.me"], [class*="whatsapp"]') || (child.tagName === "A" && child.href.includes("wa.me"));
+        child.style.zIndex = isWa ? "3" : "0";
+        if (!isWa) child.style.display = "none";
       });
     });
   }
@@ -4440,6 +4443,7 @@ window.fastToggleStock = async function(id, status) {
   setInterval(paintCards, 1500);
 })();
 </script>
+
 
 </body>
 </html>
