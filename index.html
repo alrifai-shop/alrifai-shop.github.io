@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0e0c">
+<title>الرفاعي أونلاين</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg:#0f0e0c;
+  --card:#1a1815;
+  --gold:#e5b84b;
+  --text:#f5f5f5;
+  --muted:#a39e93;
+  --border:#302b22;
+}
+*{box-sizing:border-box;font-family:Cairo,sans-serif}
+html,body{max-width:100%;overflow-x:hidden;margin:0;background:var(--bg);color:var(--text);padding-bottom:65px}
+
+.daraa-trust-bar{
+  background:linear-gradient(90deg,#1a1508,#2b220d,#1a1508);
+  border-bottom:1px solid rgba(212,175,55,.45);
+  color:#f3e5ab;text-align:center;padding:9px 12px;font-size:13px;font-weight:700
+}
+#alrifai-top-bar{
+  width:100%;background:linear-gradient(90deg,#0a0a0a,#1d180c,#0a0a0a);
+  border-bottom:1.5px solid #d4af37;color:#f5d77f;padding:8px 0;overflow:hidden;white-space:nowrap
+}
+.alrifai-marquee{display:inline-block;padding-right:100%;font-size:13.5px;font-weight:700;animation:marqueeRTL 22s linear infinite}
+@keyframes marqueeRTL{0%{transform:translateX(0%)}100%{transform:translateX(100%)}}
+
+header{
+  text-align:center;padding:28px 15px;
+  background:linear-gradient(180deg,#211c13,#0f0e0c);
+  border-bottom:1px solid var(--border)
+}
+header h1{font-family:'Aref Ruqaa',serif;font-size:42px;color:var(--gold);margin:5px}
+header p{color:#c7b98f;font-size:13px;margin:4px 0}
+.verified-badge{
+  display:inline-flex;align-items:center;background:linear-gradient(135deg,#d4af37,#f5d77f);
+  color:#000;font-size:12px;font-weight:900;padding:2px 10px;border-radius:20px;vertical-align:middle
+}
+
+.container{max-width:1100px;margin:auto;padding:20px 15px}
+
+#alrifai-vip-hero{
+  max-width:650px;margin:0 auto 18px;padding:22px 16px;
+  background:radial-gradient(circle at top right,#2b220e 0%,#110f0a 55%,#080808 100%);
+  border:1.5px solid #d4af37;border-radius:22px;text-align:center;
+  box-shadow:0 12px 30px rgba(0,0,0,.8)
+}
+.vip-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  margin-top:14px;padding-top:12px;border-top:1px solid rgba(212,175,55,.25)
+}
+.vip-stats strong{display:block;color:#f5d77f;font-size:15px}
+.vip-stats span{color:#aaa;font-size:11px}
+
+#alrifai-search-wrap{max-width:600px;margin:0 auto 16px}
+#alrifai-search{
+  width:100%;padding:12px 20px;border-radius:30px;border:1.5px solid #d4af37;
+  background:rgba(20,20,20,.95);color:#fff;font-size:15px;outline:none
+}
+
+#alrifai-trust-strip{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+  max-width:650px;margin:0 auto 14px
+}
+.trust-card{
+  background:linear-gradient(145deg,#1b170d,#0d0d0d);border:1px solid rgba(212,175,55,.5);
+  border-radius:14px;padding:10px 8px;text-align:center;text-decoration:none;color:#f5d77f
+}
+.trust-card small{display:block;color:#bbb;font-size:11px;margin-top:2px}
+
+#alrifai-sort-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 18px}
+.sort-pill{
+  background:#141414;color:#ddd;border:1px solid #444;padding:7px 14px;
+  border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer
+}
+.sort-pill.active,.sort-pill:hover{background:linear-gradient(135deg,#d4af37,#b5891c);color:#000;border-color:#d4af37}
+
+.section-title{color:var(--gold);font-size:21px;margin:0 0 12px}
+.loader{text-align:center;color:var(--gold);padding:25px}
+.status{background:#211d16;border:1px solid var(--border);padding:11px 14px;border-radius:10px;margin-bottom:15px;color:#e5c975;font-size:13px}
+
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:17px}
+.product-card{
+  position:relative;background:linear-gradient(180deg,#16140e 0%,#0b0b0b 100%);
+  border:1.5px solid rgba(212,175,55,.38);border-radius:18px;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:0 6px 18px rgba(0,0,0,.7)
+}
+.product-img-wrap{
+  width:100%;height:230px;background:#1f1b14;
+  display:flex;align-items:center;justify-content:center;overflow:hidden
+}
+.product-img{width:100%;height:100%;object-fit:cover;display:block}
+.smart-tag{
+  position:absolute;top:10px;right:10px;background:linear-gradient(135deg,#1b170d,#0a0a0a);
+  color:#f5d77f;border:1px solid #d4af37;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;z-index:5
+}
+.fav-btn{
+  position:absolute;top:10px;left:10px;width:36px;height:36px;border-radius:50%;
+  background:rgba(12,12,12,.85);border:1.5px solid #d4af37;color:#fff;font-size:17px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5
+}
+.product-body{padding:14px;display:flex;flex-direction:column;flex:1}
+.product-cat{color:var(--gold);font-size:12px}
+.product-name{font-size:18px;font-weight:800;margin:4px 0}
+.product-desc{font-size:13px;color:var(--muted);margin-bottom:10px;white-space:pre-wrap}
+.qty-box{
+  display:flex;justify-content:space-between;align-items:center;
+  background:#111;border:1px solid #333;border-radius:9px;padding:7px 10px;margin:auto 0 10px
+}
+.qty-box button{
+  width:32px;height:32px;border-radius:50%;background:linear-gradient(145deg,#242014,#141414);
+  color:#f5d77f;border:1.5px solid #d4af37;font-weight:bold;font-size:17px;cursor:pointer
+}
+.product-footer{border-top:1px solid var(--border);padding-top:10px}
+.product-price{color:var(--gold);font-size:17px;font-weight:800;margin-bottom:8px}
+.old-price{text-decoration:line-through;color:#888;font-size:12.5px;margin-right:6px}
+.disc-badge{background:#dc2626;color:#fff;font-size:10.5px;padding:2px 6px;border-radius:6px;margin-right:4px}
+.btn-add{
+  width:100%;border:0;border-radius:12px;padding:10px 14px;font-weight:800;
+  background:linear-gradient(135deg,#d4af37,#b5891c);color:#000;cursor:pointer
+}
+.btn-sub{
+  width:100%;margin-top:6px;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;
+  background:rgba(212,175,55,.1);color:#f5d77f;border:1px solid rgba(212,175,55,.45);cursor:pointer
+}
+.btn-consult{
+  width:100%;margin-top:6px;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;
+  background:#141414;color:#ddd;border:1px solid #444;cursor:pointer
+}
+
+#alrifai-pro-footer{
+  width:calc(100% - 24px);max-width:580px;margin:38px auto 105px;padding:26px 18px;
+  background:radial-gradient(circle at top,#211b0d 0%,#090909 100%);
+  border:2px solid #d4af37;border-radius:24px;text-align:center
+}
+.footer-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.footer-wa{background:linear-gradient(135deg,#d4af37,#b5891c);color:#000;font-weight:800;padding:10px 20px;border-radius:50px;text-decoration:none}
+.footer-call{background:#16140c;color:#f5d77f;border:1.5px solid #d4af37;font-weight:700;padding:10px 18px;border-radius:50px;text-decoration:none}
+
+#alrifai-cart-btn{
+  position:fixed;bottom:20px;right:20px;width:66px;height:66px;border-radius:50%;
+  background:radial-gradient(circle at top,#262010,#090909);color:#f5d77f;font-size:28px;
+  box-shadow:0 10px 28px rgba(0,0,0,.9),0 0 20px rgba(212,175,55,.45);
+  cursor:pointer;z-index:9998;display:flex;align-items:center;justify-content:center;border:2.5px solid #d4af37
+}
+#alrifai-cart-count{
+  position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;padding:0 6px;border-radius:50px;
+  background:linear-gradient(135deg,#d4af37,#b5891c);color:#000;font-size:13px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;border:2px solid #090909
+}
+#alrifai-back-top{
+  position:fixed;bottom:24px;left:20px;width:46px;height:46px;border-radius:50%;
+  background:linear-gradient(145deg,#242014,#0c0c0c);color:#f5d77f;border:1.5px solid #d4af37;
+  font-size:20px;font-weight:bold;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;z-index:9996;opacity:0;pointer-events:none;transition:.3s
+}
+#alrifai-back-top.visible{opacity:1;pointer-events:auto}
+
+#alrifai-cart-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;justify-content:center;align-items:center;padding:15px}
+.cart-box{background:#181818;border:1.5px solid #d4af37;border-radius:18px;width:100%;max-width:450px;max-height:85vh;overflow-y:auto;padding:20px;color:#fff}
+.cart-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:10px;margin-bottom:12px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;background:#222;padding:10px 12px;border-radius:12px;margin-bottom:10px}
+.cart-input{width:100%;padding:11px;margin-top:8px;border-radius:10px;border:1px solid #444;background:#111;color:#fff}
+.btn-whatsapp-order{width:100%;background:#25D366;color:#fff;border:0;padding:14px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;margin-top:14px}
+
+#alrifai-toast{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.85);
+  background:radial-gradient(circle at top,#1f1b10,#080808);border:2px solid #d4af37;
+  border-radius:22px;padding:24px 28px;text-align:center;z-index:10001;opacity:0;
+  pointer-events:none;transition:.3s;min-width:260px
+}
+#alrifai-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+@media(max-width:500px){
+  header h1{font-size:35px}
+  .products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .product-img-wrap{height:165px}
+  .product-body{padding:10px}
+  .product-name{font-size:15px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="daraa-trust-bar">✨ متجر <b>الرفاعي أونلاين — درعا</b> &nbsp;|&nbsp; 📱 احجز طلبك إلكترونياً واستلمه مباشرة بأفضل الأسعار</div>
+
+<div id="alrifai-top-bar">
+  <div class="alrifai-marquee">✦ مرحباً بكم في الرفاعي أونلاين • منتجات مختارة بعناية • للتواصل مع الإدارة: عبد اللطيف الرفاعي 0981701038 ✦</div>
+</div>
+
+<header>
+  <div style="color:#f5e6b3;font-size:13px">✨ مرحباً بك في الرفاعي أونلاين ✨</div>
+  <h1>الرفاعي أونلاين <span class="verified-badge">موثق ✓</span></h1>
+  <p>ALRIFAI ONLINE</p>
+  <div style="color:#d4af37;font-size:12px">🛡️ ثقة ومصداقية　💎 منتجات أصلية　👑 براندات معروفة</div>
+</header>
+
+<div class="container">
+  <div id="alrifai-vip-hero">
+    <div style="display:inline-block;background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.5);color:#f5d77f;font-size:12px;font-weight:800;padding:4px 14px;border-radius:50px;margin-bottom:8px">👑 تجربة تسوق ملكية وموثوقة</div>
+    <div style="font-size:20px;font-weight:900;color:#fff">اختيارات راقية تليق بذوقك في <span style="color:#f5d77f">الرفاعي أونلاين</span></div>
+    <div style="color:#ccc;font-size:13px;margin-top:6px">نجمع لك أرقى المنتجات بجودة استثنائية وأسعار مدروسة مع حجز فوري عبر واتساب.</div>
+    <div class="vip-stats">
+      <div><strong>100%</strong><span>جودة مضمونة</span></div>
+      <div><strong>مباشر</strong><span>تواصل فوري واتساب</span></div>
+      <div><strong>موثق ✓</strong><span>عبد اللطيف الرفاعي</span></div>
+    </div>
+  </div>
+
+  <div id="alrifai-search-wrap">
+    <input type="text" id="alrifai-search" placeholder="🔍 ابحث عن منتج في الرفاعي أونلاين...">
+  </div>
+
+  <div id="alrifai-trust-strip">
+    <a class="trust-card" href="https://wa.me/963981701038" target="_blank">
+      💬 <b>تفاصيل أكثر على واتساب</b>
+      <small>رد مباشر من الإدارة</small>
+    </a>
+    <div class="trust-card">
+      ⭐ <b>جودة وسعر منافس</b>
+      <small>ثقة زبائننا أولويتنا</small>
+    </div>
+  </div>
+
+  <div id="alrifai-sort-bar">
+    <button type="button" class="sort-pill active" data-sort="default">✨ الأحدث</button>
+    <button type="button" class="sort-pill" data-sort="low">📉 الأرخص سعراً</button>
+    <button type="button" class="sort-pill" data-sort="high">📈 الأعلى سعراً</button>
+    <button type="button" class="sort-pill" id="alrifai-fav-filter-btn">❤️ المفضلة (<span id="fav-count-num">0</span>)</button>
+  </div>
+
+  <div id="connectionStatus" class="status">جاري الاتصال بالمتجر...</div>
+  <h2 class="section-title">تصفّح منتجاتنا</h2>
+  <div id="loader" class="loader">جاري تحميل المنتجات من المتجر...</div>
+  <div id="productsGrid" class="products-grid"></div>
+</div>
+
+<div id="alrifai-pro-footer">
+  <div style="font-size:26px">👑</div>
+  <div style="color:#f5d77f;font-size:19px;font-weight:900">✦ الرفاعي أونلاين للتجارة والتسوق ✦</div>
+  <div style="color:#aaa;font-size:13px;margin:4px 0 12px">📍 سوريا — درعا</div>
+  <div style="font-size:13px;color:#e0e0e0;line-height:1.8">
+    ✔️ منتجات مختارة بعناية وبأفضل الأسعار المنافسة<br>
+    إشراف وإدارة: <strong style="color:#f5d77f">عبد اللطيف الرفاعي</strong>
+  </div>
+  <div class="footer-actions">
+    <a class="footer-wa" href="https://wa.me/963981701038" target="_blank">💬 مراسلة واتساب</a>
+    <a class="footer-call" href="tel:0981701038">📞 اتصال: 0981701038</a>
+  </div>
+  <div style="margin-top:16px;font-size:11.5px;color:#777">© جميع الحقوق محفوظة لمتجر الرفاعي أونلاين</div>
+</div>
+
+<button id="alrifai-cart-btn" type="button" onclick="toggleAlrifaiCart()" aria-label="سلة المشتريات">
+  🛍️<span id="alrifai-cart-count">0</span>
+</button>
+<button id="alrifai-back-top" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="للأعلى">↑</button>
+
+<div id="alrifai-cart-modal">
+  <div class="cart-box">
+    <div class="cart-header">
+      <h3 style="margin:0;color:#d4af37">🛍️ سلة مشترياتك</h3>
+      <button type="button" onclick="toggleAlrifaiCart()" style="background:none;border:0;color:#fff;font-size:22px;cursor:pointer">✕</button>
+    </div>
+    <div style="text-align:left">
+      <button type="button" onclick="clearAlrifaiCart()" style="background:rgba(255,70,70,.12);color:#ff8a8a;border:1px solid rgba(255,70,70,.4);padding:5px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;margin-bottom:10px">🗑️ تفريغ السلة</button>
+    </div>
+    <div id="alrifai-cart-items"></div>
+    <div id="alrifai-cart-total" style="font-size:18px;font-weight:800;color:#f5d77f;margin:14px 0;text-align:center"></div>
+    <input type="text" id="cust-name" class="cart-input" placeholder="الاسم الكامل *">
+    <input type="text" id="cust-address" class="cart-input" placeholder="المنطقة في درعا / رقم الهاتف *">
+    <input type="text" id="cust-notes" class="cart-input" placeholder="ملاحظات إضافية (اختياري)">
+    <button type="button" class="btn-whatsapp-order" onclick="sendAlrifaiWhatsApp()">📲 إرسال الطلب كاملاً عبر واتساب</button>
+  </div>
+</div>
+
+<div id="alrifai-toast" role="status">
+  <div id="toast-icon" style="font-size:26px;color:#d4af37">✓</div>
+  <div id="toast-title" style="font-size:18px;font-weight:900;color:#fff">تمت الإضافة بنجاح</div>
+  <div id="toast-sub" style="font-size:13px;color:#ddd;display:none;margin-top:4px"></div>
+</div>
+
+<script>
+'use strict';
+
+const SUPABASE_URL = 'https://wedaxsdzbknwkobneyot.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Hp6hoEWzZcuT3gcMrusOBw_z-IGwlz2';
+const WHATSAPP_NUMBER = '963981701038';
+const TAGS = ['🔥 الأكثر طلباً', '✨ وصل حديثاً', '⚡ كمية محدودة'];
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+
+let allProducts = [];
+let quantities = {};
+let favList = JSON.parse(localStorage.getItem('alrifai_favs') || '[]');
+let alrifaiCart = JSON.parse(localStorage.getItem('alrifai_cart') || '[]');
+let showingFavsOnly = false;
+let currentSort = 'default';
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+
+const pickImg = p => (p && (p.image_url || p.photo || p.image || p.photo_url || p.img || p.imageUrl)) || '';
+const numPrice = v => Number(String(v ?? 0).replace(/[^0-9.]/g, '')) || 0;
+
+function showToast(title, sub='', icon='✓', duration=2200) {
+  $('toast-title').textContent = title;
+  $('toast-icon').textContent = icon;
+  const subEl = $('toast-sub');
+  if (sub) { subEl.textContent = sub; subEl.style.display = 'block'; }
+  else subEl.style.display = 'none';
+  $('alrifai-toast').classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => $('alrifai-toast').classList.remove('show'), duration);
+}
+
+function priceHTML(price, oldPrice, qty) {
+  const total = price * qty;
+  const oldTotal = oldPrice * qty;
+  const discount = (oldPrice > price)
+    ? `<span class="old-price">${oldTotal.toLocaleString('en-US')}</span><span class="disc-badge">خصم</span>`
+    : '';
+  return `${total.toLocaleString('en-US')} ل.س ${discount}`;
+}
+
+async function loadProducts() {
+  $('loader').style.display = 'block';
+  try {
+    let res = await db.from('products').select('*').order('created_at', { ascending: false });
+    if (res.error) res = await db.from('products').select('*').order('id', { ascending: false });
+    if (res.error) throw res.error;
+
+    allProducts = res.data || [];
+    applyFilters();
+    $('loader').style.display = 'none';$('connectionStatus').textContent =
